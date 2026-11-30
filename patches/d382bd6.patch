@@ -1,0 +1,26 @@
+From d382bd6a8b520315d6b9908b4c3fdbc1c25c4c65 Mon Sep 17 00:00:00 2001
+From: Singul contributors (AI-assisted; OpenAI Codex) <noreply@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 21:42:59 +0900
+Subject: [PATCH] Use four output rows per Pascal Q8 vector block
+
+---
+ ggml/src/ggml-cuda/mmvq-templates.cuh | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/ggml/src/ggml-cuda/mmvq-templates.cuh b/ggml/src/ggml-cuda/mmvq-templates.cuh
+index 5815925..798918f 100644
+--- a/ggml/src/ggml-cuda/mmvq-templates.cuh
++++ b/ggml/src/ggml-cuda/mmvq-templates.cuh
+@@ -14,6 +14,9 @@
+ #include "tq.cuh"
+ 
+ static constexpr __host__ __device__ int mmvq_rows_per_cuda_block(const ggml_type type, const int ncols_y, const int arch) {
++    if (type == GGML_TYPE_Q8_0 && ncols_y == 1 && arch == 610) {
++        return 4;
++    }
+     const bool two_rows_n1 = (arch <= CC_PASCAL || arch == CC_TURING) && type != GGML_TYPE_Q3_K;
+     return ncols_y == 1 ? (two_rows_n1 ? 2 : 1) : ncols_y < 4 ? 1 : 2;
+ }
+-- 
+2.47.3
+

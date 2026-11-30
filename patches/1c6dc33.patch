@@ -1,0 +1,671 @@
+From 1c6dc334d5fb5a06acfa3486d39696e1283a26db Mon Sep 17 00:00:00 2001
+From: Singul contributors (AI-assisted; OpenAI Codex) <noreply@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 20:40:19 +0900
+Subject: [PATCH] Keep CPU routed Expert reads and workers local to their NUMA
+ node
+
+---
+ ggml/include/ggml-backend.h     |  12 ++
+ ggml/include/ggml.h             |   4 +
+ ggml/src/CMakeLists.txt         |   1 +
+ ggml/src/ggml-backend.cpp       |  19 +++
+ ggml/src/ggml-cpu-expert-numa.c | 246 ++++++++++++++++++++++++++++++++
+ ggml/src/ggml-cpu-expert-numa.h |  28 ++++
+ ggml/src/ggml.c                 |  80 ++++++++++-
+ include/llama.h                 |  13 ++
+ src/llama.cpp                   |  55 +++++++
+ 9 files changed, 456 insertions(+), 2 deletions(-)
+ create mode 100644 ggml/src/ggml-cpu-expert-numa.c
+ create mode 100644 ggml/src/ggml-cpu-expert-numa.h
+
+diff --git a/ggml/include/ggml-backend.h b/ggml/include/ggml-backend.h
+index ca9e6be..3e5a85d 100644
+--- a/ggml/include/ggml-backend.h
++++ b/ggml/include/ggml-backend.h
+@@ -105,6 +105,18 @@ extern "C" {
+     GGML_API           void ggml_backend_cpu_set_n_threads     (ggml_backend_t backend_cpu, int n_threads);
+     GGML_API           void ggml_backend_cpu_set_moe_expert_prefetch(ggml_backend_t backend_cpu, bool enable);
+     GGML_API           void ggml_backend_cpu_set_cpu_affinity  (ggml_backend_t backend_cpu, const int32_t * cpus, int n_cpus);
++
++    // Linux, two CPU teams. CPUs [0, n_node0) belong to node 0, the rest to node 1.
++    GGML_API struct ggml_cpu_expert_numa * ggml_cpu_expert_numa_create(
++        const int32_t * cpus, int n_cpus, int n_node0, size_t max_node0_bytes);
++    GGML_API void ggml_cpu_expert_numa_free(struct ggml_cpu_expert_numa * plan);
++    GGML_API size_t ggml_cpu_expert_numa_bytes(const struct ggml_cpu_expert_numa * plan);
++    // Weight is an immutable, contiguous CPU MXFP4 tensor whose original pages are on node 1.
++    // Copy the selected expert planes to node 0. Error returns a positive errno value.
++    GGML_API int ggml_cpu_expert_numa_add(struct ggml_cpu_expert_numa * plan,
++        const struct ggml_tensor * weight, const int32_t * experts, size_t n_experts);
++    // On success the backend owns the immutable plan. Configure before building a graph plan.
++    GGML_API bool ggml_backend_cpu_set_expert_numa(ggml_backend_t backend_cpu, struct ggml_cpu_expert_numa * plan);
+     GGML_API           void ggml_backend_cpu_set_abort_callback(ggml_backend_t backend_cpu, ggml_abort_callback abort_callback, void * abort_callback_data);
+ 
+     // Create a backend buffer from an existing pointer
+diff --git a/ggml/include/ggml.h b/ggml/include/ggml.h
+index f44b6c0..b8045a1 100644
+--- a/ggml/include/ggml.h
++++ b/ggml/include/ggml.h
+@@ -876,6 +876,8 @@ extern "C" {
+     // maximum number of logical CPU ids that can be pinned via ggml_cplan.cpu_affinity
+     #define GGML_MAX_CPU_AFFINITY 1024
+ 
++    struct ggml_cpu_expert_numa;
++
+     struct ggml_cplan {
+         size_t    work_size; // size of work buffer, calculated by `ggml_graph_plan()`
+         uint8_t * work_data; // work buffer, to be allocated by caller before calling to `ggml_graph_compute()`
+@@ -892,6 +894,8 @@ extern "C" {
+         // optional CPU affinity: pin worker ith to cpu_affinity[ith % n_cpu_affinity]
+         const int32_t * cpu_affinity;
+         int32_t         n_cpu_affinity;
++
++        const struct ggml_cpu_expert_numa * expert_numa;
+     };
+ 
+     enum ggml_cgraph_eval_order {
+diff --git a/ggml/src/CMakeLists.txt b/ggml/src/CMakeLists.txt
+index 759d84e..42956b3 100644
+--- a/ggml/src/CMakeLists.txt
++++ b/ggml/src/CMakeLists.txt
+@@ -1373,6 +1373,7 @@ add_library(ggml
+             ggml.c
+             ggml-alloc.c
+             ggml-backend.cpp
++            ggml-cpu-expert-numa.c
+             ggml-moe-prefetch.cpp
+             ggml-moe-prefetch.h
+             ggml-quants.c
+diff --git a/ggml/src/ggml-backend.cpp b/ggml/src/ggml-backend.cpp
+index b5dfca6..78779ce 100644
+--- a/ggml/src/ggml-backend.cpp
++++ b/ggml/src/ggml-backend.cpp
+@@ -2,6 +2,7 @@
+ #include "ggml-alloc.h"
+ #include "ggml-impl.h"
+ #include "ggml-rpc.h"
++#include "ggml-cpu-expert-numa.h"
+ #include "ggml-moe-prefetch.h"
+ 
+ #include <cassert>
+@@ -810,6 +811,7 @@ struct ggml_backend_cpu_context {
+     // optional per-thread CPU affinity
+     int32_t cpu_affinity[GGML_MAX_CPU_AFFINITY];
+     int32_t n_cpu_affinity;
++    struct ggml_cpu_expert_numa * expert_numa;
+ };
+ 
+ GGML_CALL static const char * ggml_backend_cpu_name(ggml_backend_t backend) {
+@@ -820,6 +822,7 @@ GGML_CALL static const char * ggml_backend_cpu_name(ggml_backend_t backend) {
+ 
+ GGML_CALL static void ggml_backend_cpu_free(ggml_backend_t backend) {
+     struct ggml_backend_cpu_context * cpu_ctx = (struct ggml_backend_cpu_context *)backend->context;
++    ggml_cpu_expert_numa_free(cpu_ctx->expert_numa);
+     free(cpu_ctx->work_data);
+     free(cpu_ctx);
+     free(backend);
+@@ -857,6 +860,7 @@ GGML_CALL static ggml_backend_graph_plan_t ggml_backend_cpu_graph_plan_create(gg
+     cpu_plan->cplan.moe_expert_prefetch = cpu_ctx->moe_expert_prefetch;
+     cpu_plan->cplan.cpu_affinity        = cpu_ctx->cpu_affinity;
+     cpu_plan->cplan.n_cpu_affinity      = cpu_ctx->n_cpu_affinity;
++    cpu_plan->cplan.expert_numa         = cpu_ctx->expert_numa;
+ 
+     return cpu_plan;
+ }
+@@ -899,6 +903,7 @@ GGML_CALL static enum ggml_status ggml_backend_cpu_graph_compute(ggml_backend_t
+     cplan.moe_expert_prefetch = cpu_ctx->moe_expert_prefetch;
+     cplan.cpu_affinity        = cpu_ctx->cpu_affinity;
+     cplan.n_cpu_affinity      = cpu_ctx->n_cpu_affinity;
++    cplan.expert_numa         = cpu_ctx->expert_numa;
+ 
+     return ggml_graph_compute(cgraph, &cplan);
+ }
+@@ -993,6 +998,7 @@ ggml_backend_t ggml_backend_cpu_init(void) {
+     ctx->abort_callback_data = NULL;
+     ctx->moe_expert_prefetch = false;
+     ctx->n_cpu_affinity      = 0;
++    ctx->expert_numa         = NULL;
+ 
+     ggml_backend_t cpu_backend = (ggml_backend_t)malloc(sizeof(struct ggml_backend));
+     if (cpu_backend == NULL) {
+@@ -1040,6 +1046,19 @@ void ggml_backend_cpu_set_cpu_affinity(ggml_backend_t backend_cpu, const int32_t
+     }
+ }
+ 
++bool ggml_backend_cpu_set_expert_numa(ggml_backend_t backend_cpu, struct ggml_cpu_expert_numa * plan) {
++    GGML_ASSERT(ggml_backend_is_cpu(backend_cpu));
++    auto * ctx = static_cast<ggml_backend_cpu_context *>(backend_cpu->context);
++    if (!plan || ctx->expert_numa || !ggml_cpu_expert_numa_seal(plan)) {
++        return false;
++    }
++    int n_cpus = 0;
++    const int32_t * cpus = ggml_cpu_expert_numa_cpus(plan, &n_cpus);
++    ggml_backend_cpu_set_cpu_affinity(backend_cpu, cpus, n_cpus);
++    ctx->expert_numa = plan;
++    return true;
++}
++
+ void ggml_backend_cpu_set_abort_callback(ggml_backend_t backend_cpu, ggml_abort_callback abort_callback, void * abort_callback_data) {
+     GGML_ASSERT(ggml_backend_is_cpu(backend_cpu));
+ 
+diff --git a/ggml/src/ggml-cpu-expert-numa.c b/ggml/src/ggml-cpu-expert-numa.c
+new file mode 100644
+index 0000000..b7374bd
+--- /dev/null
++++ b/ggml/src/ggml-cpu-expert-numa.c
+@@ -0,0 +1,246 @@
++#ifndef _GNU_SOURCE
++#define _GNU_SOURCE
++#endif
++
++#include "ggml-cpu-expert-numa.h"
++
++#include <errno.h>
++#include <limits.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++
++#if defined(__linux__)
++#include <linux/mempolicy.h>
++#include <sched.h>
++#include <sys/mman.h>
++#include <sys/prctl.h>
++#include <sys/syscall.h>
++#include <unistd.h>
++#endif
++
++struct ggml_cpu_expert_numa_weight {
++    const void * original;
++    size_t plane_size;
++    int64_t shape[4];
++    const char ** planes;
++    void * memory;
++    size_t memory_size;
++};
++
++struct ggml_cpu_expert_numa {
++    int32_t cpus[GGML_MAX_CPU_AFFINITY];
++    int n_cpus;
++    int n_node0;
++    size_t max_bytes;
++    size_t bytes;
++    bool sealed;
++
++    struct ggml_cpu_expert_numa_weight * weights;
++    size_t n_weights;
++};
++
++struct ggml_cpu_expert_numa * ggml_cpu_expert_numa_create(
++        const int32_t * cpus, int n_cpus, int n_node0, size_t max_node0_bytes) {
++#if defined(__linux__) && GGML_USE_IQK_MULMAT && defined(GGML_EXPERT_CHUNKING)
++    if (!cpus || n_node0 <= 0 || n_node0 >= n_cpus || n_cpus > GGML_MAX_CPU_AFFINITY || !max_node0_bytes) {
++        errno = EINVAL;
++        return NULL;
++    }
++
++    cpu_set_t permitted;
++    if (sched_getaffinity(0, sizeof(permitted), &permitted) != 0) {
++        return NULL;
++    }
++    for (int i = 0; i < n_cpus; ++i) {
++        const int cpu = cpus[i];
++        if (cpu < 0 || cpu >= CPU_SETSIZE || !CPU_ISSET(cpu, &permitted)) {
++            errno = EINVAL;
++            return NULL;
++        }
++        // Reject duplicates and CPU IDs assigned to the wrong node.
++        CPU_CLR(cpu, &permitted);
++        char node_path[128];
++        snprintf(node_path, sizeof(node_path), "/sys/devices/system/cpu/cpu%d/node%d", cpu, i >= n_node0);
++        if (access(node_path, F_OK) != 0) {
++            return NULL;
++        }
++    }
++
++    struct ggml_cpu_expert_numa * plan = calloc(1, sizeof(*plan));
++    if (plan) {
++        memcpy(plan->cpus, cpus, (size_t) n_cpus * sizeof(*cpus));
++        plan->n_cpus = n_cpus;
++        plan->n_node0 = n_node0;
++        plan->max_bytes = max_node0_bytes;
++    }
++    return plan;
++#else
++    (void) cpus; (void) n_cpus; (void) n_node0; (void) max_node0_bytes;
++    errno = ENOSYS;
++    return NULL;
++#endif
++}
++
++void ggml_cpu_expert_numa_free(struct ggml_cpu_expert_numa * plan) {
++    if (!plan) {
++        return;
++    }
++    for (size_t i = 0; i < plan->n_weights; ++i) {
++        struct ggml_cpu_expert_numa_weight * w = &plan->weights[i];
++#if defined(__linux__)
++        munmap(w->memory, w->memory_size);
++#endif
++        free(w->planes);
++    }
++    free(plan->weights);
++    free(plan);
++}
++
++size_t ggml_cpu_expert_numa_bytes(const struct ggml_cpu_expert_numa * plan) {
++    return plan->bytes;
++}
++
++static int cmp_weight(const void * p, const void * q) {
++    const struct ggml_cpu_expert_numa_weight * a = p;
++    const struct ggml_cpu_expert_numa_weight * b = q;
++    const uintptr_t aa = (uintptr_t) a->original;
++    const uintptr_t bb = (uintptr_t) b->original;
++    return (aa > bb) - (aa < bb);
++}
++
++int ggml_cpu_expert_numa_add(struct ggml_cpu_expert_numa * plan, const struct ggml_tensor * weight,
++        const int32_t * experts, size_t n_experts) {
++#if defined(__linux__)
++    if (!plan || plan->sealed || !weight || !weight->data || !weight->buffer ||
++        !ggml_backend_buffer_is_host(weight->buffer) || !ggml_is_contiguous(weight) || weight->ne[3] != 1 ||
++        weight->type != GGML_TYPE_MXFP4 || !weight->nb[2] || !experts || !n_experts ||
++        weight->ne[2] < 2 || n_experts > (size_t) weight->ne[2]) {
++        return EINVAL;
++    }
++    for (size_t i = 0; i < plan->n_weights; ++i) {
++        if (plan->weights[i].original == weight->data) {
++            return EEXIST;
++        }
++    }
++    const size_t page = (size_t) sysconf(_SC_PAGESIZE);
++    const size_t free_bytes = plan->max_bytes - plan->bytes;
++    if (page < 1 || page == SIZE_MAX || !free_bytes || n_experts > (free_bytes / page * page) / weight->nb[2]) {
++        return ENOSPC;
++    }
++    const size_t bytes = n_experts * weight->nb[2];
++    const size_t map_size = (bytes + page - 1) / page * page;
++    if (map_size > free_bytes) {
++        return ENOSPC;
++    }
++
++    const char ** planes = calloc((size_t) weight->ne[2], sizeof(*planes));
++    if (!planes) {
++        return ENOMEM;
++    }
++    void * memory = mmap(NULL, map_size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++    if (memory == MAP_FAILED) {
++        const int rc = errno;
++        free(planes);
++        return rc;
++    }
++
++    int rc = 0;
++    const unsigned long node0 = 1UL;
++    if (syscall(SYS_mbind, memory, map_size, MPOL_BIND, &node0, sizeof(node0) * CHAR_BIT, 0U) != 0) {
++        rc = errno;
++        goto fail;
++    }
++#if defined(PR_SET_VMA) && defined(PR_SET_VMA_ANON_NAME)
++    // Named VMAs let /proc/self/numa_maps show actual page placement.
++    prctl(PR_SET_VMA, PR_SET_VMA_ANON_NAME, (unsigned long) memory, map_size, "ik-expert-node0");
++#endif
++    for (size_t i = 0; i < n_experts; ++i) {
++        const int id = experts[i];
++        if (id < 0 || id >= weight->ne[2] || planes[id]) {
++            rc = EINVAL;
++            goto fail;
++        }
++        char * dst = (char *) memory + i * weight->nb[2];
++        memcpy(dst, (const char *) weight->data + (size_t) id * weight->nb[2], weight->nb[2]);
++        planes[id] = dst;
++    }
++    if (mprotect(memory, map_size, PROT_READ) != 0) {
++        rc = errno;
++        goto fail;
++    }
++
++    struct ggml_cpu_expert_numa_weight * list = realloc(plan->weights, (plan->n_weights + 1) * sizeof(*list));
++    if (!list) {
++        rc = ENOMEM;
++        goto fail;
++    }
++    plan->weights = list;
++    struct ggml_cpu_expert_numa_weight * entry = &list[plan->n_weights++];
++    entry->original = weight->data;
++    entry->plane_size = weight->nb[2];
++    memcpy(entry->shape, weight->ne, sizeof(entry->shape));
++    entry->planes = planes;
++    entry->memory = memory;
++    entry->memory_size = map_size;
++    plan->bytes += map_size;
++    return 0;
++
++fail:
++    munmap(memory, map_size);
++    free(planes);
++    return rc;
++#else
++    (void) plan; (void) weight; (void) experts; (void) n_experts;
++    return ENOSYS;
++#endif
++}
++
++bool ggml_cpu_expert_numa_seal(struct ggml_cpu_expert_numa * plan) {
++    if (plan->sealed || !plan->n_weights) {
++        return false;
++    }
++    qsort(plan->weights, plan->n_weights, sizeof(*plan->weights), cmp_weight);
++    plan->sealed = true;
++    return true;
++}
++
++const int32_t * ggml_cpu_expert_numa_cpus(const struct ggml_cpu_expert_numa * plan, int * count) {
++    *count = plan->n_cpus;
++    return plan->cpus;
++}
++
++bool ggml_cpu_expert_numa_matches(const struct ggml_cpu_expert_numa * plan, const int32_t * cpus, int n_cpus) {
++    return cpus && n_cpus == plan->n_cpus && memcmp(cpus, plan->cpus, (size_t) n_cpus * sizeof(*cpus)) == 0;
++}
++
++bool ggml_cpu_expert_numa_on_cpu(const struct ggml_cpu_expert_numa * plan, int worker) {
++#if defined(__linux__)
++    return sched_getcpu() == plan->cpus[worker];
++#else
++    (void) plan; (void) worker;
++    return false;
++#endif
++}
++
++const struct ggml_cpu_expert_numa_weight * ggml_cpu_expert_numa_find(
++        const struct ggml_cpu_expert_numa * plan, const struct ggml_tensor * weight) {
++    if (!weight || weight->type != GGML_TYPE_MXFP4) {
++        return NULL;
++    }
++    const struct ggml_cpu_expert_numa_weight key = { .original = weight->data };
++    const struct ggml_cpu_expert_numa_weight * entry = bsearch(&key, plan->weights, plan->n_weights,
++            sizeof(*plan->weights), cmp_weight);
++    return entry && entry->plane_size == weight->nb[2] && memcmp(entry->shape, weight->ne, sizeof(entry->shape)) == 0 ? entry : NULL;
++}
++
++const char * ggml_cpu_expert_numa_plane(const struct ggml_cpu_expert_numa_weight * weight, int expert) {
++    return weight->planes[expert];
++}
++
++void ggml_cpu_expert_numa_team(const struct ggml_cpu_expert_numa * plan, int worker, int expert_node,
++        int * rank, int * size) {
++    const bool node1 = expert_node == 1;
++    *rank = worker - (node1 ? plan->n_node0 : 0);
++    *size = node1 ? plan->n_cpus - plan->n_node0 : plan->n_node0;
++}
+diff --git a/ggml/src/ggml-cpu-expert-numa.h b/ggml/src/ggml-cpu-expert-numa.h
+new file mode 100644
+index 0000000..597593c
+--- /dev/null
++++ b/ggml/src/ggml-cpu-expert-numa.h
+@@ -0,0 +1,28 @@
++#ifndef GGML_CPU_EXPERT_NUMA_H
++#define GGML_CPU_EXPERT_NUMA_H
++
++#include "ggml-backend.h"
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++struct ggml_cpu_expert_numa_weight;
++
++const int32_t * ggml_cpu_expert_numa_cpus(const struct ggml_cpu_expert_numa * plan, int * count);
++bool ggml_cpu_expert_numa_seal(struct ggml_cpu_expert_numa * plan);
++bool ggml_cpu_expert_numa_matches(const struct ggml_cpu_expert_numa * plan,
++        const int32_t * cpus, int n_cpus);
++bool ggml_cpu_expert_numa_on_cpu(const struct ggml_cpu_expert_numa * plan, int worker);
++
++const struct ggml_cpu_expert_numa_weight * ggml_cpu_expert_numa_find(
++        const struct ggml_cpu_expert_numa * plan, const struct ggml_tensor * weight);
++const char * ggml_cpu_expert_numa_plane(const struct ggml_cpu_expert_numa_weight * weight, int expert);
++void ggml_cpu_expert_numa_team(const struct ggml_cpu_expert_numa * plan, int worker,
++        int expert_node, int * rank, int * size);
++
++#ifdef __cplusplus
++}
++#endif
++
++#endif
+diff --git a/ggml/src/ggml.c b/ggml/src/ggml.c
+index 6dc6f22..7448b7d 100644
+--- a/ggml/src/ggml.c
++++ b/ggml/src/ggml.c
+@@ -11,6 +11,7 @@
+ #include "ggml-utils.h"
+ #include "ggml-quants.h"
+ #include "ggml.h"
++#include "ggml-cpu-expert-numa.h"
+ #include "ggml-moe-prefetch.h"
+ #include "iqk/iqk_quantize.h"
+ #include "iqk/iqk_cpu_ops.h"
+@@ -3253,6 +3254,7 @@ struct ggml_compute_params {
+     void * wdata;
+ 
+     struct ggml_compute_state_shared * shared;
++    const struct ggml_cpu_expert_numa * expert_numa;
+ };
+ 
+ //
+@@ -19372,8 +19374,15 @@ static void ggml_compute_forward_mul_mat_id(
+     const int n_ids = ids->ne[0]; // n_expert_used
+     const int n_as  = ne02;       // n_expert
+ 
++#if GGML_USE_IQK_MULMAT && defined(GGML_EXPERT_CHUNKING)
++    const struct ggml_cpu_expert_numa * numa = params->expert_numa;
++    const struct ggml_cpu_expert_numa_weight * placement = numa ? ggml_cpu_expert_numa_find(numa, src0) : NULL;
++#else
++    const void * placement = NULL;
++#endif
++
+     // kick off read-ahead of the selected experts before src1 quantization, so storage reads overlap that work
+-    if (params->shared->cplan && params->shared->cplan->moe_expert_prefetch) {
++    if (!placement && params->shared->cplan && params->shared->cplan->moe_expert_prefetch) {
+         ggml_moe_prefetch_kernel_hook(dst, ith);
+     }
+ 
+@@ -19460,6 +19469,23 @@ static void ggml_compute_forward_mul_mat_id(
+ 
+         const int chunks_per_expert = MAX(1, MIN(nth, (int)(ne01 / 32)));
+ 
++        if (placement) {
++            for (int a = 0; a < n_as; ++a) {
++                if (matrix_row_counts[a] == 0) continue;
++                const char * local = ggml_cpu_expert_numa_plane(placement, a);
++                const char * weights = local ? local : (const char *) src0->data + a*nb02;
++                int rank, team;
++                ggml_cpu_expert_numa_team(numa, ith, local ? 0 : 1, &rank, &team);
++                if (rank < 0 || rank >= team) continue;
++                for (int chunk = rank; chunk < chunks_per_expert; chunk += team) {
++                    GGML_ASSERT(iqk_mul_mat_moe(ne01, matrix_row_counts[a], ne00, ne11,
++                                src0->type, weights, nb01, vec_dot_type, wdata_mm, row_size_mm,
++                                (float *)dst->data, nb1, nb2, matrix_rows + a*ne12, chunk, chunks_per_expert));
++                }
++            }
++            return;
++        }
++
+         int total_chunks = 0;
+         for (int a = 0; a < n_as; a++) {
+             if (matrix_row_counts[a] > 0) total_chunks += chunks_per_expert;
+@@ -19701,9 +19727,18 @@ static void ggml_compute_forward_mul_mat_id_up_gate(
+     const int n_ids = ids->ne[0]; // n_expert_used
+     const int n_as  = ne02;       // n_expert
+ 
++#if defined GGML_EXPERT_CHUNKING
++    const struct ggml_cpu_expert_numa * numa = params->expert_numa;
++    const struct ggml_cpu_expert_numa_weight * up_placement = numa ? ggml_cpu_expert_numa_find(numa, src0_1) : NULL;
++    const struct ggml_cpu_expert_numa_weight * gate_placement = numa ? ggml_cpu_expert_numa_find(numa, src0_2) : NULL;
++    const bool use_placement = up_placement && (gate_placement || !src0_2);
++#else
++    const bool use_placement = false;
++#endif
++
+     // read-ahead of the selected experts for both the up and gate weight tensors
+     // (gate is null when up/gate are merged into a single tensor)
+-    if (params->shared->cplan && params->shared->cplan->moe_expert_prefetch) {
++    if (!use_placement && params->shared->cplan && params->shared->cplan->moe_expert_prefetch) {
+         ggml_moe_prefetch_kernel_hook(dst, ith);
+     }
+ 
+@@ -19797,6 +19832,40 @@ static void ggml_compute_forward_mul_mat_id_up_gate(
+ 
+     const int chunks_per_expert_ug = MAX(1, MIN(nth, (int)(nr0_base / 32)));
+ 
++    if (use_placement) {
++        for (int a = 0; a < n_as; ++a) {
++            if (matrix_row_counts[a] == 0) continue;
++            const char * up = ggml_cpu_expert_numa_plane(up_placement, a);
++            const char * gate = src0_2 ? ggml_cpu_expert_numa_plane(gate_placement, a) : up;
++            GGML_ASSERT((up != NULL) == (gate != NULL));
++            int rank, team;
++            ggml_cpu_expert_numa_team(numa, ith, up ? 0 : 1, &rank, &team);
++            if (rank < 0 || rank >= team) continue;
++
++            const char * up_bias   = up_b   ? (const char *) up_b->data   + a*nb41 : NULL;
++            const char * gate_bias = gate_b ? (const char *) gate_b->data + a*nb51 : NULL;
++            if (!up) up = (const char *) src0_1->data + a*nb02;
++            if (src0_2) {
++                if (!gate) gate = (const char *) src0_2->data + a*nb02;
++            } else {
++                gate = up;
++                up = gate + nb02/2;
++                if (up_bias) {
++                    GGML_ASSERT(!gate_b);
++                    gate_bias = up_bias;
++                    up_bias = gate_bias + nb41/2;
++                }
++            }
++            for (int chunk = rank; chunk < chunks_per_expert_ug; chunk += team) {
++                GGML_ASSERT(iqk_moe_fused_up_gate(nr0_base, matrix_row_counts[a], ne00, ne11, dst->op_params[0],
++                            type, up, gate, nb01, vec_dot_type, wdata_ug, row_size_ug, up_bias, gate_bias,
++                            (float *)dst->data, nb1, nb2, matrix_rows + a*ne12, limit, situ_beta, situ_beta_linear,
++                            chunk, chunks_per_expert_ug));
++            }
++        }
++        return;
++    }
++
+     int total_chunks_ug = 0;
+     for (int a = 0; a < n_as; a++) {
+         if (matrix_row_counts[a] > 0) total_chunks_ug += chunks_per_expert_ug;
+@@ -30987,6 +31056,12 @@ static thread_ret_t ggml_graph_compute_thread(void * data) {
+ 
+     set_numa_thread_affinity(state->ith);
+     set_cpu_thread_affinity(cplan, state->ith); // explicit affinity takes precedence over NUMA
++    const struct ggml_cpu_expert_numa * expert_numa = NULL;
++    if (cplan->expert_numa && state->shared->n_threads == cplan->n_cpu_affinity &&
++        ggml_cpu_expert_numa_matches(cplan->expert_numa, cplan->cpu_affinity, cplan->n_cpu_affinity)) {
++        expert_numa = cplan->expert_numa;
++        GGML_ASSERT(ggml_cpu_expert_numa_on_cpu(expert_numa, state->ith));
++    }
+ 
+     struct ggml_compute_params params = {
+         /*.ith   =*/ state->ith,
+@@ -30994,6 +31069,7 @@ static thread_ret_t ggml_graph_compute_thread(void * data) {
+         /*.wsize =*/ cplan->work_size,
+         /*.wdata =*/ cplan->work_data,
+         /*.shared=*/ state->shared,
++        /*.expert_numa=*/ expert_numa,
+     };
+ 
+ #if IK_PRINT_TIMING
+diff --git a/include/llama.h b/include/llama.h
+index 9e57b9d..333a624 100644
+--- a/include/llama.h
++++ b/include/llama.h
+@@ -1231,6 +1231,19 @@ extern "C" {
+     // cpus[t % n_cpus]. Configure before compute, n_cpus == 0 disables pinning.
+     LLAMA_API void llama_set_cpu_affinity(struct llama_context * ctx, const int32_t * cpus, int n_cpus);
+ 
++    struct llama_cpu_expert_numa_entry {
++        int32_t layer;
++        int32_t expert;
++    };
++
++    // V4.1 opt-in, after context creation and before decoding. CPU experts in
++    // entries are copied to node 0. Remaining original CPU weights must reside
++    // on node 1. The first n_node0 CPUs are on node 0, the others on node 1.
++    // max_node0_bytes caps the aggregate allocation. A positive errno is an error.
++    LLAMA_API int llama_configure_cpu_expert_numa(struct llama_context * ctx,
++            const struct llama_cpu_expert_numa_entry * entries, size_t n_entries,
++            const int32_t * cpus, int n_cpus, int n_node0, size_t max_node0_bytes);
++
+     // Get the number of threads used for generation of a single token.
+     LLAMA_API uint32_t llama_n_threads(struct llama_context * ctx);
+ 
+diff --git a/src/llama.cpp b/src/llama.cpp
+index d9e9f1e..2d0bec2 100644
+--- a/src/llama.cpp
++++ b/src/llama.cpp
+@@ -14391,6 +14391,61 @@ void llama_set_cpu_affinity(struct llama_context * ctx, const int32_t * cpus, in
+     ggml_backend_cpu_set_cpu_affinity(ctx->backend_cpu, cpus, n_cpus);
+ }
+ 
++int llama_configure_cpu_expert_numa(struct llama_context * ctx,
++        const struct llama_cpu_expert_numa_entry * entries, size_t n_entries,
++        const int32_t * cpus, int n_cpus, int n_node0, size_t max_node0_bytes) {
++    if (!ctx || !ctx->backend_cpu || !entries || !n_entries || n_cpus <= 0 ||
++        ctx->model.arch != LLM_ARCH_DEEPSEEK41 ||
++        (uint32_t) n_cpus != ctx->cparams.n_threads || (uint32_t) n_cpus != ctx->cparams.n_threads_batch) {
++        return EINVAL;
++    }
++
++    const auto & layers = ctx->model.layers;
++    const int32_t n_expert = ctx->model.hparams.n_expert;
++    if (n_expert <= 0 || n_entries > layers.size() * (size_t) n_expert) {
++        return EINVAL;
++    }
++
++    auto * plan = ggml_cpu_expert_numa_create(cpus, n_cpus, n_node0, max_node0_bytes);
++    if (!plan) {
++        return errno;
++    }
++    std::unique_ptr<struct ggml_cpu_expert_numa, decltype(&ggml_cpu_expert_numa_free)> owner(plan, ggml_cpu_expert_numa_free);
++
++    try {
++        std::vector<std::vector<int32_t>> node0_experts(layers.size());
++        for (size_t i = 0; i < n_entries; ++i) {
++            const auto & entry = entries[i];
++            if (entry.layer < 0 || (size_t) entry.layer >= layers.size() || entry.expert < 0 || entry.expert >= n_expert) {
++                return EINVAL;
++            }
++            node0_experts[entry.layer].push_back(entry.expert);
++        }
++        for (size_t i = 0; i < layers.size(); ++i) {
++            const auto & ids = node0_experts[i];
++            if (ids.empty()) continue;
++            const auto & layer = layers[i];
++            const ggml_tensor * weights[] = {layer.ffn_up_exps, layer.ffn_gate_exps,
++                layer.ffn_up_gate_exps, layer.ffn_down_exps};
++            for (const auto * weight : weights) {
++                if (!weight) continue;
++                const int rc = ggml_cpu_expert_numa_add(plan, weight, ids.data(), ids.size());
++                if (rc != 0) return rc;
++            }
++        }
++    } catch (const std::bad_alloc &) {
++        return ENOMEM;
++    }
++
++    if (!ggml_backend_cpu_set_expert_numa(ctx->backend_cpu, plan)) {
++        return EINVAL;
++    }
++    LLAMA_LOG_INFO("%s: NUMA Expert copies %zu B, workers %d/%d\n", __func__,
++            ggml_cpu_expert_numa_bytes(plan), n_node0, n_cpus - n_node0);
++    owner.release();
++    return 0;
++}
++
+ uint32_t llama_n_threads(struct llama_context * ctx) {
+     return ctx->cparams.n_threads;
+ }
+-- 
+2.47.3
+

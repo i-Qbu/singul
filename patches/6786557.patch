@@ -1,0 +1,86 @@
+From 67865571cbedd868c252f6a7832cbb5c0e6a15e8 Mon Sep 17 00:00:00 2001
+From: Singul contributors (AI-assisted; OpenAI Codex) <noreply@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 20:44:39 +0900
+Subject: [PATCH] Allow opt-in CUDA graph launches on Pascal 6.1
+
+---
+ ggml/src/ggml-cuda.cu | 41 +++++++++++++++++++++++++++++++++--------
+ 1 file changed, 33 insertions(+), 8 deletions(-)
+
+diff --git a/ggml/src/ggml-cuda.cu b/ggml/src/ggml-cuda.cu
+index 7123005..e1d30d3 100644
+--- a/ggml/src/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda.cu
+@@ -5477,13 +5477,24 @@ static void evaluate_and_capture_cuda_graph(ggml_backend_cuda_context * cuda_ctx
+                 graph->graph = nullptr;
+             }
+ 
+-            CUDA_CHECK(cudaStreamEndCapture(cuda_ctx->stream(), &graph->graph));
+-            graph_evaluated_or_captured = true; // CUDA graph has been captured
+-
+-            std::lock_guard<std::mutex> lock(ggml_cuda_lock);
+-            if (--ggml_cuda_lock_counter == 0) {
+-                ggml_cuda_lock_cv.notify_all();
++            const cudaError_t status = cudaStreamEndCapture(cuda_ctx->stream(), &graph->graph);
++            {
++                std::lock_guard<std::mutex> lock(ggml_cuda_lock);
++                if (--ggml_cuda_lock_counter == 0) {
++                    ggml_cuda_lock_cv.notify_all();
++                }
++            }
++            if (status == cudaErrorStreamCaptureInvalidated || status == cudaErrorStreamCaptureUnsupported) {
++                GGML_CUDA_LOG_WARN("%s: disabling capture on device %d: %s\n",
++                        __func__, cuda_ctx->device, cudaGetErrorString(status));
++                graph->disable_due_to_failed_graph_capture = true;
++                graph->use_cpy_indirection = false;
++                cuda_ctx->cur_graph = nullptr;
++                use_cuda_graph = false;
++                continue;
+             }
++            CUDA_CHECK(status);
++            graph_evaluated_or_captured = true; // CUDA graph has been captured
+         } else {
+             graph_evaluated_or_captured = true; // ggml graph has been directly evaluated
+         }
+@@ -5514,6 +5525,9 @@ GGML_CALL static enum ggml_status ggml_backend_cuda_graph_compute(ggml_backend_t
+     cuda_ctx->cur_graph = nullptr;
+ 
+     static const bool disable_cuda_graphs_due_to_env = (getenv("GGML_CUDA_DISABLE_GRAPHS") != nullptr);
++    static const char * const pascal_graphs = getenv("IK_CUDA_PASCAL_GRAPHS");
++    const int device_cc = ggml_cuda_info().devices[cuda_ctx->device].cc;
++    const bool allow_pascal_graphs = device_cc == 610 && pascal_graphs && strcmp(pascal_graphs, "1") == 0;
+ 
+     // Disable CUDA graphs in presence of env var, old GPU, use-case which is changing too rapidly,
+     // or previous graph capture failure.
+@@ -5530,7 +5544,7 @@ GGML_CALL static enum ggml_status ggml_backend_cuda_graph_compute(ggml_backend_t
+     bool cuda_graph_update_required = false;
+ 
+     if (use_cuda_graph && graph->graph == nullptr) {
+-        if (ggml_cuda_info().devices[cuda_ctx->device].cc < CC_AMPERE) {
++        if (device_cc < CC_AMPERE && !allow_pascal_graphs) {
+             graph->disable_due_to_gpu_arch = true;
+ #ifndef NDEBUG
+             GGML_CUDA_LOG_DEBUG("%s: disabling CUDA graphs due to GPU architecture\n", __func__);
+@@ -5578,7 +5592,18 @@ GGML_CALL static enum ggml_status ggml_backend_cuda_graph_compute(ggml_backend_t
+             ++ggml_cuda_lock_counter;
+         }
+ 
+-        CUDA_CHECK(cudaStreamBeginCapture(cuda_ctx->stream(), cudaStreamCaptureModeRelaxed));
++        const cudaError_t status = cudaStreamBeginCapture(cuda_ctx->stream(), cudaStreamCaptureModeRelaxed);
++        if (status == cudaErrorStreamCaptureUnsupported) {
++            std::lock_guard<std::mutex> lock(ggml_cuda_lock);
++            if (--ggml_cuda_lock_counter == 0) {
++                ggml_cuda_lock_cv.notify_all();
++            }
++            graph->disable_due_to_failed_graph_capture = true;
++            cuda_ctx->cur_graph = nullptr;
++            use_cuda_graph = false;
++        } else {
++            CUDA_CHECK(status);
++        }
+     }
+ 
+     if (graph && !use_cuda_graph) {
+-- 
+2.47.3
+
