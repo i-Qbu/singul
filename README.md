@@ -11,6 +11,7 @@ Japanese summary: [README.ja.md](README.ja.md)
 - A measured baseline and a per-token time breakdown on this hardware (see [docs/results.md](docs/results.md)).
 - A small number of patches to [ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) that apply cleanly on the upstream commit they were written against (see [patches/](patches/)). Their individual speed effects have **not** been measured in isolation.
 - Two small quality-comparison tools (KL divergence / top-1 agreement between two runs' full-vocabulary logits) in [tools/](tools/).
+- A second snapshot of findings from the same day (sliding-window ring cache, idle-time breakdown, tracing overhead, a tokenizer metadata issue, kernel-path boundaries): [docs/findings-2026-11-30.md](docs/findings-2026-11-30.md).
 
 What does **not** exist yet: any end-to-end speedup over the baseline, a reproducible benchmark script that runs outside the author's machine, or results on other hardware.
 
