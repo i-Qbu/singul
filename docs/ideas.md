@@ -47,3 +47,9 @@ Running list of ideas under consideration. **Everything here is a hypothesis or 
 ## E. Changes that would alter outputs (kept separate; judged by KL against the baseline)
 
 Q4_K dense weights; lower-bit storage for rarely used experts; activation format compatible with off-the-shelf INT8 GEMM; fewer experts per token. None of these is adopted.
+
+## F. Decisions on official approximations
+
+| # | Item | Status |
+|---|---|---|
+| F1 | Accept DeepSeek's SWA Bounded Replay (approximate rebuild of second-half SWA KV from the last `n_win` prompt tokens, described in the official technical report) as part of the baseline; measure its KL against our equivalence line and its prefill speed-up; keep looking for a fast exact path. See [decision-swa-bounded-replay.md](decision-swa-bounded-replay.md). | accepted, measurement planned |
