@@ -5,3 +5,5 @@
 - [findings-2026-12-08.md](findings-2026-12-08.md)
 
 - [findings-2026-12-09.md](findings-2026-12-09.md)
+
+- [findings-2026-12-09b.md](findings-2026-12-09b.md)
