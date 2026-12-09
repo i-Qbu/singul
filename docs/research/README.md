@@ -1,0 +1,5 @@
+# research notes
+
+- [example.md](example.md)
+
+- [findings-2026-12-08.md](findings-2026-12-08.md)
