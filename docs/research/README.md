@@ -9,3 +9,5 @@
 - [findings-2026-12-09b.md](findings-2026-12-09b.md)
 
 - [findings-2026-12-10.md](findings-2026-12-10.md)
+
+- [findings-2026-12-11.md](findings-2026-12-11.md)
