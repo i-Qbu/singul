@@ -12,4 +12,6 @@
 
 - [findings-2026-12-11.md](findings-2026-12-11.md)
 
-- [findings-2026-12-11b.md](findings-2026-12-11b.md) — 2026-12-11（後半）: FP8シェルフV1のオーバーラップ、V2ボトルネック監査、プレフィックスキャッシュv1、打ち切った方向
+- [findings-2026-12-11b.md](findings-2026-12-11b.md)
+
+- [findings-2026-12-13.md](findings-2026-12-13.md)
