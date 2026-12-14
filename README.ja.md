@@ -20,7 +20,7 @@ Singul は、552B パラメータの大規模 Mixture-of-Experts（MoE）言語�
 | **2026-12-11** | **TCP 外部テーブル配信＆初期反証群** | 1 GbE TCP 配信で 0 bit-diff を確認。密部分 4-bit 校正・Jacobi 並列・複数層スキップ等を実測反証でクローズ | [findings-2026-12-11b.md](docs/research/findings-2026-12-11b.md) |
 
 ## 機材・検証の原則
-- **機材**: Dual Xeon 8259CL（48 コア・448 GiB DDR4、node1 実測 107.6 GB/s・両ソケット理想 145.5 GB/s）、Tesla P40 ×2（各 24 GB GDDR5X・251 GB/s・`sm_61`）、1 GbE TCP 外部テーブルノード（詳細: [docs/hardware.md](docs/hardware.md)）。
+- **機材**: Dual Xeon 8259CL（48 コア・448 GiB DDR4、node1 実測 107.6 GB/s・両ソケット理想 145.5 GB/s）、Tesla P40 ×2（各 24 GB GDDR5・251 GB/s・`sm_61`）、1 GbE TCP 外部テーブルノード（詳細: [docs/hardware.md](docs/hardware.md)）。
 - **モデル**: 552B MoE（40 層・384 routed Expert・毎語 6＋共有 1）、密 FP8/Q8_0・routed MXFP4、温度 0。
 - **検証規律**: 基準バイナリとの `0 bit-diff` 検査、公開コーパス間の 13-gram 重複 0 検証、静穏単独計測（`load1 < 4`）、負例検出を徹底。
 
