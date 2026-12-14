@@ -10,3 +10,7 @@ Small, dependency-light tools used to compare two runs of the same model on iden
 Build: `g++ -O2 -std=c++17 -o kl_raw kl_raw.cpp`
 
 Both compute log-softmax in float64 and break top-1 ties by the smaller token ID.
+
+## decodebench
+
+[`decodebench/`](decodebench/) is a standalone single-stream decode benchmark. It talks to an OpenAI-compatible streaming server (or replays a timestamp trace), reports 1-second-window tok/s percentiles (p05 is the slow tail), and optionally samples nvidia-smi power, temperature, clocks, and VRAM. It does not import the rest of this repository. See [decodebench/README.md](decodebench/README.md).

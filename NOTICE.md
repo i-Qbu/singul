@@ -13,4 +13,4 @@ The full upstream license text applies to those modifications as part of ik_llam
 - deepseek-ai/DeepSeek-V4.1-Flash-1017 — MIT (as listed on Hugging Face)
 
 ## Tools
-`tools/` were written for this project by AI agents under the author's direction and are released under this repository's MIT license.
+`tools/` were written for this project by AI agents under the author's direction and are released under this repository's MIT license. `tools/decodebench/` is a standalone benchmark under the same license and carries its own copy of the MIT text so the directory can be split out. It does not import the rest of this repository.

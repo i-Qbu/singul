@@ -34,6 +34,10 @@ Full chronological log: [docs/research/README.md](docs/research/README.md)
 
 Much of the implementation and measurement is carried out by AI coding agents under human architectural direction and verification ([docs/ai-agents.md](docs/ai-agents.md)).
 
+## Decode benchmark
+
+[`tools/decodebench/`](tools/decodebench/) is a standalone CLI for single-stream decode on an OpenAI-compatible server (llama.cpp's server, and others). It reports 1-second-window tok/s percentiles — p05 is the slow tail — and optional `nvidia-smi` telemetry. It does not import the rest of this repository. See [tools/decodebench/README.md](tools/decodebench/README.md).
+
 ## License
 
 Code in this repository (tools and patches) is MIT. Attribution to ik_llama.cpp (MIT) is in [NOTICE.md](NOTICE.md). Model weights are not included.

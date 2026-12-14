@@ -1,0 +1,1 @@
+run,t_s,gpu_index,name,temp_c,power_w,sm_mhz,mem_mhz,util_gpu_pct,util_mem_pct,mem_used_mib,mem_total_mib,pstate
