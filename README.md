@@ -22,7 +22,7 @@ Full chronological log: [docs/research/README.md](docs/research/README.md)
 
 ## Hardware and evaluation principles
 
-- **Hardware**: Dual-socket xeon 8259CL (48 cores, 448 GiB DDR4; node1 measured 107.6 GB/s, dual-socket ideal 145.5 GB/s), two tesla P40 GPUs (24 GB GDDR5X each, 251 GB/s, ECC on, PCIe gen3 x16, `sm_61`), and 1 GbE TCP external-table node. Details: [docs/hardware.md](docs/hardware.md).
+- **Hardware**: Dual-socket xeon 8259CL (48 cores, 448 GiB DDR4; node1 measured 107.6 GB/s, dual-socket ideal 145.5 GB/s), two tesla P40 GPUs (24 GB GDDR5 each, 251 GB/s, ECC on, PCIe gen3 x16, `sm_61`), and 1 GbE TCP external-table node. Details: [docs/hardware.md](docs/hardware.md).
 - **Model**: 552B MoE (40 layers, 384 routed experts, 6 active + 1 shared per token), dense FP8/Q8_0, routed MXFP4, temperature 0.
 - **Verification discipline**: Every engine change is gated on `0 bit-diff` against the frozen baseline binary, 13-gram deduplication (`0` collisions) on public evaluation corpora, quiet solo runs (`load1 < 4`), and explicit negative-control checks.
 
