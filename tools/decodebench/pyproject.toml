@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "decodebench"
+version = "0.1.0"
+description = "Single-stream LLM decode benchmark: 1-second window tok/s percentiles and nvidia-smi telemetry"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Singul contributors"}]
+keywords = ["benchmark", "llm", "inference", "nvidia", "decode"]
+classifiers = [
+  "Environment :: Console",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.12",
+]
+dependencies = []
+
+[project.scripts]
+decodebench = "decodebench.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["decodebench*"]

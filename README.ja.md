@@ -30,5 +30,9 @@ Singul は、552B パラメータの大規模 Mixture-of-Experts（MoE）言語�
 ## AI エージェントの利用
 実装と計測の多くは AI コーディングエージェントが行い、人間の著者が方針決定・設計判断・検証を行っています（[docs/ai-agents.md](docs/ai-agents.md)）。
 
+## デコード計測ツール
+
+[`tools/decodebench/`](tools/decodebench/) は、OpenAI 互換サーバに対する 1 本生成のデコード速度を測る独立した CLI です。1 秒窓の tok/s パーセンタイル（遅い側は p05）と、任意で `nvidia-smi` の電力・温度・クロック・VRAM を出します。このリポジトリの他のコードは import しません。説明: [tools/decodebench/README.md](tools/decodebench/README.md)。
+
 ## ライセンス
 本リポジトリのコード（道具・パッチ）は MIT。ik_llama.cpp（MIT）への帰属は [NOTICE.md](NOTICE.md)。モデルの重みは含みません。

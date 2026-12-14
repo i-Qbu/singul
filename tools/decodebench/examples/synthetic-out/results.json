@@ -1,0 +1,123 @@
+{
+  "tool": "decodebench",
+  "version": "0.1.0",
+  "label": "Synthetic example. Not a hardware measurement.",
+  "created_utc": "2026-12-14T09:03:21Z",
+  "source": "replay",
+  "endpoint": null,
+  "model": "example",
+  "prompt": null,
+  "prompt_chars": null,
+  "python": "3.12.3",
+  "os": {
+    "system": "Linux",
+    "release": "6.12.115+",
+    "machine": "x86_64"
+  },
+  "params": {
+    "window_s": 1.0,
+    "step_s": 0.01,
+    "warmup_tokens": 8,
+    "temperature": null,
+    "max_tokens": null,
+    "api": null
+  },
+  "headline": {
+    "decode_tok_s": 46.49484536082475,
+    "window_p05_tok_s": 19.0,
+    "window_p50_tok_s": 50.0,
+    "window_p95_tok_s": 50.0,
+    "window_min_tok_s": 16.0,
+    "window_mean_tok_s": 46.09644087256027,
+    "window_max_tok_s": 50.0,
+    "tail_gap_tok_s": 31.0,
+    "itl_p50_ms": 20.0,
+    "itl_p95_ms": 20.0,
+    "itl_mean_ms": 21.507760532150776,
+    "itl_min_ms": 20.0,
+    "itl_max_ms": 700.0,
+    "ttft_ms": 250.0,
+    "scored_tokens": 451,
+    "window_count": 871,
+    "repeats": 1
+  },
+  "runs": [
+    {
+      "index": 1,
+      "ttft_ms": 250.0,
+      "scored_tokens": 451,
+      "warmup_tokens": 8,
+      "prefill_tokens": 1,
+      "observed_chunks": 460,
+      "server_completion_tokens": null,
+      "duration_s": 9.7,
+      "decode_tok_s": 46.49484536082475,
+      "itl_ms": {
+        "count": 451,
+        "min": 20.0,
+        "max": 700.0,
+        "mean": 21.507760532150776,
+        "p50": 20.0,
+        "p95": 20.0
+      },
+      "windows": {
+        "window_s": 1.0,
+        "count": 871,
+        "min_tok_s": 16.0,
+        "max_tok_s": 50.0,
+        "mean_tok_s": 46.09644087256027,
+        "p05_tok_s": 19.0,
+        "p50_tok_s": 50.0,
+        "p95_tok_s": 50.0,
+        "tail_gap_tok_s": 31.0,
+        "histogram": [
+          {
+            "lo": 16.0,
+            "hi": 20.25,
+            "count": 50
+          },
+          {
+            "lo": 20.25,
+            "hi": 24.5,
+            "count": 16
+          },
+          {
+            "lo": 24.5,
+            "hi": 28.75,
+            "count": 16
+          },
+          {
+            "lo": 28.75,
+            "hi": 33.0,
+            "count": 16
+          },
+          {
+            "lo": 33.0,
+            "hi": 37.25,
+            "count": 20
+          },
+          {
+            "lo": 37.25,
+            "hi": 41.5,
+            "count": 16
+          },
+          {
+            "lo": 41.5,
+            "hi": 45.75,
+            "count": 16
+          },
+          {
+            "lo": 45.75,
+            "hi": 50.0,
+            "count": 721
+          }
+        ],
+        "step_s": 0.01
+      },
+      "gpu": null,
+      "stopped": "replay",
+      "notes": []
+    }
+  ],
+  "notes": []
+}
