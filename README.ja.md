@@ -1,32 +1,34 @@
 # Singul（日本語の概要）
 
-**状態: 開発中の独立研究（2026-11-30 時点）。完成した製品ではありません。**
+**状態: 開発中の独立研究（2026-12-14 更新）。完成した製品ではありません。**
 
-Singul は、大規模な Mixture-of-Experts（MoE）言語モデル DeepSeek V4.1 Flash を、旧世代の機材（NVIDIA Tesla P40 ×2、Intel Xeon ×2、大容量 RAM）で、**1 本の会話**を速く動かす方法を調べる研究です。1 語を出すのにかかる時間の内訳を測り、モデルの出力を変えない改善を試しています。
+Singul は、552B パラメータの大規模 Mixture-of-Experts（MoE）言語モデルを、旧世代の機材（NVIDIA Tesla P40 ×2、Dual Xeon CPU＋448 GiB DDR4、1 GbE 経由の TCP 外部テーブルサーバ）で、**1 本の会話（バッチ 1・完全初見）** として高速かつ品質無劣化で動かす方法を調べる研究です。  
+全変更に `0 bit-diff` 回帰検査と静穏単独計測を課し、成功だけでなく **棄却・負の結果も隠さず公開** しています。
 
-## 今あるもの
-- この機材での基準の測定と、1 語あたりの時間の内訳（[docs/results.md](docs/results.md)）。
-- ik_llama.cpp への小さなパッチ 4 つ（上流のコミットにそのまま当たることを確認済み。個別の速度の効果は未測定）。
-- 2 つの走の全語彙の logits を比べる品質の道具（KL・1 位一致）。
-- 同じ日の 2 回目の発見（窓の K の輪、GPU が止まる時間の内訳、計器の上乗せ、追加の語の型の問題、核の道の境目）: [docs/findings-2026-11-30.md](docs/findings-2026-11-30.md)。
-- アイデアの記録（出典と状態つき）: [docs/ideas.md](docs/ideas.md)。
+英語版の全体サマリ: [README.md](README.md) / 研究ノート一覧: [docs/research/README.md](docs/research/README.md)
 
-## まだ無いもの
-基準を上回る全体の高速化、他の機材での結果、外の環境でそのまま動くベンチマークの手順。
+## 最新の実測マイルストーン（2026-12-08 〜 2026-12-14）
 
-## 測ったモデルと構成
-- 構造は DeepSeek V4.1 Flash（公式の config）。
-- 重みは、公式 `deepseek-ai/DeepSeek-V4.1-Flash-1017`（改訂 `08c8657f…`）を手元で一部変更した版（40 層の `attn_output_b` と `ffn_down_shexp`、計 80 テンソルが公式と異なる）を GGUF にした物です。公式のままの重みでの測定はこれからです。重みはここには含めません。
-- 密は Q8_0、Expert は MXFP4。エンジンは ik_llama.cpp（上流 `c9643ae` ＋ 手元のパッチ）。温度 0。
+直近の計測はすべて **未改変の公式 552B MoE 重み**（温度 0・静穏単独・基準バイナリとの `0 bit-diff` 検査通過）で行っています（モデル重み自体は本リポジトリに含みません）。
 
-## 基準
-- 1 本の会話の生成（日本語、39 語の入力の後の 499 語）: **12.853 tokens/s**（77.80 ms/語）。この構成での実測です。
+| 日付 | 分野 | 主な実測結果 | 詳細ノート |
+|---|---|---|---|
+| **2026-12-14** | **P40 `sm_61` 4 層因果コア（仮重み）** | 90 語入力コア p95 **2.401 ms**（37.5k tokens/s）、1,025 語 **5.265 ms**（194.7k tokens/s）、4,096 語生成平均 **0.959 ms/語**（p95 **0.960 ms/語**）、`memcheck`/`synccheck` **0 errors**（外時計・学習後品質は未測） | [findings-2026-12-14.md](docs/research/findings-2026-12-14.md) |
+| **2026-12-14** | **552B 片側状態復元（0 CCU）** | Plan A（窓 W を本体復元）: 日本語 KL **0.3355**（`99/128`）、コード KL **1.0206**（`104/128`）。Plan B（圧縮 C を本体復元）: 日本語 KL **0.3119**（`108/128`）、**コード KL 0.0486（`p95 0.0587`、`125/128`＝97.7% 一致）** | [findings-2026-12-14.md](docs/research/findings-2026-12-14.md) |
+| **2026-12-14** | **負の一次成果（0〜0.07 CCU で決着）** | ① 注意なし 16 段畳み込みによる W+C 全面置換（C2）: 4/4 不合格。② MoE W8 束検証: node1 IMC **13.275 GB**（`123.37 ms`・帯域ほぼ 100% 飽和）→ 遅い側 5% **16 tok/s**。③ 単一層凍結 Expert の 2 次相互作用 `J`（IDEA-16）: 移動量は `\|I\|` の **0.20〜0.72%**（オラクル 6 組でも `< 2.8%`、`top1` 変化 0%） | [findings-2026-12-14.md](docs/research/findings-2026-12-14.md) |
+| **2026-12-13** | **552B 全層状態往復＆KV 部分空間** | 40 層窓＋3 圧縮層＋層 20 生状態の保存・復元: **27/27 地点すべて 0 bit-diff**（2,048 語全 logits `1.06 GB` 完全一致）。無学習 24,064 次元 KV SVD（`r=512`・13-gram 重複 0）: 日本語 KL **0.2750**（`113/128`） | [findings-2026-12-13.md](docs/research/findings-2026-12-13.md) |
+| **2026-12-11** | **TCP 外部テーブル配信＆初期反証群** | 1 GbE TCP 配信で 0 bit-diff を確認。密部分 4-bit 校正・Jacobi 並列・複数層スキップ等を実測反証でクローズ | [findings-2026-12-11b.md](docs/research/findings-2026-12-11b.md) |
 
-## 目標（未達成）
-文脈 1M まで、出力を変えずに、1 本の会話で出力 1,000・入力 2,000 tokens/s。**探索の目標で、達成していません。** 今の実測は約 13 tokens/s です。
+## 機材・検証の原則
+- **機材**: Dual Xeon 8259CL（48 コア・448 GiB DDR4、node1 実測 107.6 GB/s・両ソケット理想 145.5 GB/s）、Tesla P40 ×2（各 24 GB GDDR5X・251 GB/s・`sm_61`）、1 GbE TCP 外部テーブルノード（詳細: [docs/hardware.md](docs/hardware.md)）。
+- **モデル**: 552B MoE（40 層・384 routed Expert・毎語 6＋共有 1）、密 FP8/Q8_0・routed MXFP4、温度 0。
+- **検証規律**: 基準バイナリとの `0 bit-diff` 検査、公開コーパス間の 13-gram 重複 0 検証、静穏単独計測（`load1 < 4`）、負例検出を徹底。
+
+## 初期ベースラインの記録（2026-11-30）
+- 初期内訳・パッチ・道具: [docs/results.md](docs/results.md) / [docs/findings-2026-11-30.md](docs/findings-2026-11-30.md) / [docs/ideas.md](docs/ideas.md) / [patches/](patches/) / [tools/](tools/)。
 
 ## AI エージェントの利用
-実装と計測の多くは AI のコーディングエージェント（OpenAI Codex、Anthropic Claude Code、Antigravity 経由の Google Gemini）が行い、人間の著者が方針を決め、確かめています（[docs/ai-agents.md](docs/ai-agents.md)）。
+実装と計測の多くは AI コーディングエージェントが行い、人間の著者が方針決定・設計判断・検証を行っています（[docs/ai-agents.md](docs/ai-agents.md)）。
 
 ## ライセンス
-このリポジトリのコード（道具・パッチ）は MIT。ik_llama.cpp（MIT）への帰属は [NOTICE.md](NOTICE.md)。モデルの重みは含みません（DeepSeek の公開ライセンスは MIT）。
+本リポジトリのコード（道具・パッチ）は MIT。ik_llama.cpp（MIT）への帰属は [NOTICE.md](NOTICE.md)。モデルの重みは含みません。

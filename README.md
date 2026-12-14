@@ -1,58 +1,39 @@
 # Singul
 
-**Status: early-stage, independent research in progress (2026-11-30). Nothing here is a finished product.**
+**Status: active independent research in progress (updated 2026-12-14). Nothing here is a finished product.**
 
-Singul studies how to run a large Mixture-of-Experts (MoE) language model — DeepSeek V4.1 Flash — for a *single conversation* on older hardware (two NVIDIA Tesla P40 GPUs and two Intel Xeon CPUs with a large amount of RAM). The work measures where time goes per generated token and tries changes that do not alter the model's output.
+Singul studies how to run a 552B-parameter sparse Mixture-of-Experts (MoE) language model for a *single conversation* on older hardware (two tesla P40 GPUs, dual-socket xeon CPUs with 448 GiB DDR4, and TCP external-table serving over 1 GbE). We measure per-token latency and memory bandwidth directly on real hardware, enforce `0 bit-diff` regression gates, and publish both positive and negative results transparently.
 
 Japanese summary: [README.ja.md](README.ja.md)
 
-## What exists today
+## Latest measured milestones (2026-12-08 to 2026-12-14)
 
-- A measured baseline and a per-token time breakdown on this hardware (see [docs/results.md](docs/results.md)).
-- A small number of patches to [ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) that apply cleanly on the upstream commit they were written against (see [patches/](patches/)). Their individual speed effects have **not** been measured in isolation.
-- Two small quality-comparison tools (KL divergence / top-1 agreement between two runs' full-vocabulary logits) in [tools/](tools/).
-- A second snapshot of findings from the same day (sliding-window ring cache, idle-time breakdown, tracing overhead, a tokenizer metadata issue, kernel-path boundaries): [docs/findings-2026-11-30.md](docs/findings-2026-11-30.md).
-- A running log of ideas with sources and status: [docs/ideas.md](docs/ideas.md).
+All recent measurements use **unmodified official 552B MoE weights** (temperature 0, quiet solo runs, `0 bit-diff` baseline checks). Weights are **not** distributed here.
 
-What does **not** exist yet: any end-to-end speedup over the baseline, a reproducible benchmark script that runs outside the author's machine, or results on other hardware.
+| Date | Area | Key measured result | Report |
+|---|---|---|---|
+| **2026-12-14** | **P40 `sm_61` 4-layer causal core (dummy weights)** | 90-token prefill p95 **2.401 ms** (37.5k tokens/s); 1,025-token **5.265 ms** (194.7k tokens/s); 4,096-token decode mean **0.959 ms/token** (p95 **0.960 ms/token**); `memcheck`/`synccheck` **0 errors** (external wall clock and trained quality unmeasured) | [findings-2026-12-14.md](docs/research/findings-2026-12-14.md) |
+| **2026-12-14** | **552B one-sided state restore (0 CCU)** | Plan A (`W=body, C=T`): Japanese KL **0.3355** (`99/128`), Code KL **1.0206** (`104/128`). Plan B (`W=T, C=body`): Japanese KL **0.3119** (`108/128`), **Code KL 0.0486 (`p95 0.0587`, `125/128` = 97.7% top-1)** | [findings-2026-12-14.md](docs/research/findings-2026-12-14.md) |
+| **2026-12-14** | **Negative results (closed at 0-0.07 CCU)** | (1) Attention-free 16-tap conv full W+C replacement (C2): 4/4 FAIL. (2) MoE W8 batched verification: node1 IMC **13.275 GB** (`123.37 ms`, ~100% node1 BW) -> **16 tok/s** p05. (3) Single-layer frozen expert interaction `J` (IDEA-16): shifted `< 0.72%` of `|I|` (oracle 6-expert `< 2.8%`, `top1` change `0%`) | [findings-2026-12-14.md](docs/research/findings-2026-12-14.md) |
+| **2026-12-13** | **552B full-layer state roundtrip & KV subspace** | 40-layer sliding window + 3 compressed layers + layer-20 raw restore: **27/27 savepoints, 0 bit-diff** (2,048-token full logits `1.06 GB` exact match). Zero-training 24,064-dim KV SVD (`r=512`, 0 13-gram overlap): Japanese KL **0.2750** (`113/128`) | [findings-2026-12-13.md](docs/research/findings-2026-12-13.md) |
+| **2026-12-11** | **TCP external-table serving & early falsifications** | 1 GbE TCP serving with 0 bit-diff; closed 4-bit dense calibration, Jacobi parallel decode, and multi-layer skip | [findings-2026-12-11b.md](docs/research/findings-2026-12-11b.md) |
 
-## Model and configuration measured
+Full chronological log: [docs/research/README.md](docs/research/README.md)
 
-| Item | Value |
-|---|---|
-| Model architecture | DeepSeek V4.1 Flash (40 layers, 384 routed experts, 6 per token + 1 shared; config from the official Hugging Face repository) |
-| Weights actually used | A locally modified variant of `deepseek-ai/DeepSeek-V4.1-Flash-1017` (revision `08c8657f…`) converted to GGUF, in which 80 dense tensors (`attn_output_b` and `ffn_down_shexp` in each of 40 layers) differ from the official values. Measurements with the unmodified official weights are pending. Weights are **not** distributed here. |
-| Quantization | Dense tensors Q8_0; routed experts MXFP4 |
-| Inference engine | ik_llama.cpp, upstream commit `c9643ae` plus local patches (daily build at local commit `79cd3d7`) |
-| GPU expert placement | 1,340 routed experts held in GPU memory ("shelf"); the rest read by the CPUs |
-| Sampling | Temperature 0 for all measurements reported here |
+## Hardware and evaluation principles
 
-## Hardware
+- **Hardware**: Dual-socket xeon 8259CL (48 cores, 448 GiB DDR4; node1 measured 107.6 GB/s, dual-socket ideal 145.5 GB/s), two tesla P40 GPUs (24 GB GDDR5X each, 251 GB/s, ECC on, PCIe gen3 x16, `sm_61`), and 1 GbE TCP external-table node. Details: [docs/hardware.md](docs/hardware.md).
+- **Model**: 552B MoE (40 layers, 384 routed experts, 6 active + 1 shared per token), dense FP8/Q8_0, routed MXFP4, temperature 0.
+- **Verification discipline**: Every engine change is gated on `0 bit-diff` against the frozen baseline binary, 13-gram deduplication (`0` collisions) on public evaluation corpora, quiet solo runs (`load1 < 4`), and explicit negative-control checks.
 
-Two Intel Xeon Platinum 8259CL (24 cores each, AVX-512 VNNI), 448 GB DDR4-2666 split unevenly across NUMA nodes (64 GB on 2 channels / 384 GB on 6 channels), two NVIDIA Tesla P40 (24 GB GDDR5 each, ECC on, PCIe gen3 x16, attached to different CPU sockets, no P2P). Details and theoretical limits: [docs/hardware.md](docs/hardware.md).
+## Earlier baseline archive (2026-11-30)
 
-## Baseline
+- Initial baseline breakdown and early patches: [docs/results.md](docs/results.md), [docs/findings-2026-11-30.md](docs/findings-2026-11-30.md), [docs/ideas.md](docs/ideas.md), [patches/](patches/), [tools/](tools/).
 
-| Measurement | Value | Status |
-|---|---|---|
-| Single-conversation decode, Japanese, 499 timed tokens after a 39-token prompt | **12.853 tokens/s** (77.80 ms/token) | Measured (baseline configuration above) |
-| Same run with Nsight tracing | 12.015 tokens/s (83.23 ms/token) | Measured; tracing adds overhead |
+## AI agent workflow
 
-The breakdown of the 83.23 ms (dense matmuls, expert matmuls, CPU expert time, idle time, overlap between the two GPUs) is in [docs/results.md](docs/results.md).
+Much of the implementation and measurement is carried out by AI coding agents under human architectural direction and verification ([docs/ai-agents.md](docs/ai-agents.md)).
 
-## Quality metric
+## License
 
-Changes are compared against the baseline by teacher-forcing fixed text and computing, at each position, the KL divergence of the full-vocabulary distribution and top-1 agreement. Two independent baseline runs gave KL 0 and 20/20 top-1 agreement on a 20-position sample. A larger public question set (960 questions) is planned for the start and end of the work.
-
-## Goals (not achieved)
-
-The long-term exploratory targets are 1,000 tokens/s output and 2,000 tokens/s input for a single conversation, sustained up to a 1M-token context, without changing outputs. **These are targets, not results.** Current measured output speed is about 13 tokens/s. Desk estimates of what may be reachable are in [docs/limitations-and-plan.md](docs/limitations-and-plan.md) and are labeled as estimates.
-
-## Use of AI agents
-
-Most implementation and measurement work was carried out by AI coding agents (OpenAI Codex; Anthropic Claude Code, including Claude Opus and other Claude models used for design analysis; Google Gemini via Antigravity for literature search), directed and reviewed by the human author. See [docs/ai-agents.md](docs/ai-agents.md).
-
-## Licenses and attribution
-
-- Code in this repository (tools, patches): MIT, see [LICENSE](LICENSE). The patches modify ik_llama.cpp, which is MIT-licensed (© the ggml, llama.cpp and ik_llama.cpp authors); see [NOTICE.md](NOTICE.md).
-- DeepSeek V4.1 Flash model weights are MIT-licensed by DeepSeek and are not included here.
+Code in this repository (tools and patches) is MIT. Attribution to ik_llama.cpp (MIT) is in [NOTICE.md](NOTICE.md). Model weights are not included.
