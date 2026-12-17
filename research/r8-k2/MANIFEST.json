@@ -1,0 +1,868 @@
+{
+  "schema_version": 1,
+  "release_id": "r8-k2-public",
+  "file_count": 123,
+  "files": [
+    {
+      "path": "LIMITATIONS.md",
+      "role": "documentation_limitations",
+      "sha256": "18eb40bf5ac489e100fa860b098ae71bf2c01acaed5ec9f5499f14e9d8d41190",
+      "source_logical_id": "public-release/LIMITATIONS.md",
+      "source_sha256": "18eb40bf5ac489e100fa860b098ae71bf2c01acaed5ec9f5499f14e9d8d41190"
+    },
+    {
+      "path": "README.md",
+      "role": "documentation_readme",
+      "sha256": "1789c188f6463dbca88ef4e4701eedb135e5c2fc2f8b4bcbf46940d0a2c82228",
+      "source_logical_id": "public-release/README.md",
+      "source_sha256": "cfa19c4d1fe485b18165af2f70c6ddc6570b7d7c36e905b8db1e31ef235f4065"
+    },
+    {
+      "path": "REPRODUCING.md",
+      "role": "documentation_reproducing",
+      "sha256": "ab9edf07ece6b0a126d285f87d286b1cacc2b2e6119fac1e214c2406351c525c",
+      "source_logical_id": "public-release/REPRODUCING.md",
+      "source_sha256": "ab9edf07ece6b0a126d285f87d286b1cacc2b2e6119fac1e214c2406351c525c"
+    },
+    {
+      "path": "experiments/068/build.py",
+      "role": "corpus_builder",
+      "sha256": "696f0bd657e05a87072593cf5330b89bfcc89dc19d92f9e12fdcaaeaedb590fd",
+      "source_logical_id": "v6-idea18-1214/v3_natural_068/build.py",
+      "source_sha256": "696f0bd657e05a87072593cf5330b89bfcc89dc19d92f9e12fdcaaeaedb590fd"
+    },
+    {
+      "path": "experiments/068/check_data.py",
+      "role": "data_check",
+      "sha256": "dcdbd016e4903e2037c69b0ec3904ac9d144a8afe15646cf7893f57246f69947",
+      "source_logical_id": "v6-idea18-1214/v3_natural_068/check_data.py",
+      "source_sha256": "dcdbd016e4903e2037c69b0ec3904ac9d144a8afe15646cf7893f57246f69947"
+    },
+    {
+      "path": "experiments/068/codec.py",
+      "role": "bpe_codec",
+      "sha256": "c9abdfe472f408553cb4983c11b81c9be75355c19fa104be37b2bb726c01a6dd",
+      "source_logical_id": "v6-idea18-1214/v3_natural_068/codec.py",
+      "source_sha256": "c9abdfe472f408553cb4983c11b81c9be75355c19fa104be37b2bb726c01a6dd"
+    },
+    {
+      "path": "experiments/068/controls.py",
+      "role": "control_utils",
+      "sha256": "fd89abc4da940cb98185466584dd0703fda060ddf618f42cb3499ede342c8c28",
+      "source_logical_id": "v6-idea18-1214/v3_natural_068/controls.py",
+      "source_sha256": "fd89abc4da940cb98185466584dd0703fda060ddf618f42cb3499ede342c8c28"
+    },
+    {
+      "path": "experiments/068/gate1_dev.py",
+      "role": "eval_script",
+      "sha256": "9347f309c9f57a569dcd8ebd353daf9ec802f79a145f42212f1f4e326dbc98f7",
+      "source_logical_id": "v6-idea18-1214/v3_natural_068/gate1_dev.py",
+      "source_sha256": "9347f309c9f57a569dcd8ebd353daf9ec802f79a145f42212f1f4e326dbc98f7"
+    },
+    {
+      "path": "experiments/068/gates.py",
+      "role": "eval_gates",
+      "sha256": "492fda6fbc929dcacfbd92f08806f803227b017ecf3b434e18ac16dac3eb2fea",
+      "source_logical_id": "v6-idea18-1214/v3_natural_068/gates.py",
+      "source_sha256": "492fda6fbc929dcacfbd92f08806f803227b017ecf3b434e18ac16dac3eb2fea"
+    },
+    {
+      "path": "experiments/068/grams.cpp",
+      "role": "decontamination_cpp",
+      "sha256": "87b98bf612c4837b066ed1b35da99cccd5c1d7f7e26015867d601e6c9d9a90c9",
+      "source_logical_id": "v6-idea18-1214/v3_natural_068/grams.cpp",
+      "source_sha256": "87b98bf612c4837b066ed1b35da99cccd5c1d7f7e26015867d601e6c9d9a90c9"
+    },
+    {
+      "path": "experiments/068/model.py",
+      "role": "baseline_model",
+      "sha256": "3bf3e95aeff0d76c7cb8d6b024b8983c715a7335c03a8993dc578c3f02f44abd",
+      "source_logical_id": "v6-idea18-1214/v3_natural_068/model.py",
+      "source_sha256": "3bf3e95aeff0d76c7cb8d6b024b8983c715a7335c03a8993dc578c3f02f44abd"
+    },
+    {
+      "path": "experiments/068/order.py",
+      "role": "data_order",
+      "sha256": "47742d250b5b424aad6e86bb01202c5eb9719918fb5bfb1ab71728195ce08883",
+      "source_logical_id": "v6-idea18-1214/v3_natural_068/order.py",
+      "source_sha256": "47742d250b5b424aad6e86bb01202c5eb9719918fb5bfb1ab71728195ce08883"
+    },
+    {
+      "path": "experiments/068/preflight.py",
+      "role": "preflight_check",
+      "sha256": "2b6ba6bde3284b502910d582a70eefd51a5f49aef57efdceb37f399f4e03a663",
+      "source_logical_id": "v6-idea18-1214/v3_natural_068/preflight.py",
+      "source_sha256": "2b6ba6bde3284b502910d582a70eefd51a5f49aef57efdceb37f399f4e03a663"
+    },
+    {
+      "path": "experiments/068/priority.cpp",
+      "role": "priority_cpp",
+      "sha256": "1e517b349cc6c4f320a6ccf095a9bc98b8f36227a5ce94d67b2ad6c2857633ac",
+      "source_logical_id": "v6-idea18-1214/v3_natural_068/priority.cpp",
+      "source_sha256": "1e517b349cc6c4f320a6ccf095a9bc98b8f36227a5ce94d67b2ad6c2857633ac"
+    },
+    {
+      "path": "experiments/068/replay.py",
+      "role": "replay_script",
+      "sha256": "96e2b63e3e1d30165cba9ac6bc2069ef24f9ab30004cdee3ce6a22bca17536df",
+      "source_logical_id": "v6-idea18-1214/v3_natural_068/replay.py",
+      "source_sha256": "96e2b63e3e1d30165cba9ac6bc2069ef24f9ab30004cdee3ce6a22bca17536df"
+    },
+    {
+      "path": "experiments/068/smoke.py",
+      "role": "smoke_script",
+      "sha256": "fb49750a2957cb8c16f1d5b6725e6e4ca33d979ae9d2af67ffbadd220db48688",
+      "source_logical_id": "v6-idea18-1214/v3_natural_068/smoke.py",
+      "source_sha256": "fb49750a2957cb8c16f1d5b6725e6e4ca33d979ae9d2af67ffbadd220db48688"
+    },
+    {
+      "path": "experiments/068/worker.py",
+      "role": "worker_script",
+      "sha256": "ba33639815815a5a5782a3d3e598fc40757dff481182ff8d0029f0128d71a019",
+      "source_logical_id": "v6-idea18-1214/v3_natural_068/worker.py",
+      "source_sha256": "ba33639815815a5a5782a3d3e598fc40757dff481182ff8d0029f0128d71a019"
+    },
+    {
+      "path": "experiments/072/convert_to_pt_r3.py",
+      "role": "weight_converter",
+      "sha256": "b704c0007b4481e97fa5ff232267dfcbee5bdaf070943817aeab9659097a627b",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r3_072/convert_to_pt_r3.py",
+      "source_sha256": "6742643429bef31201690ca75fbf0ea4ee760208ea5306949d93bc96f1b6368a"
+    },
+    {
+      "path": "experiments/072/eval_gate1_r3.py",
+      "role": "eval_script",
+      "sha256": "009993de02ff072d6a0bb4234f713bd3adc8c6f511f3e75de179a925fb6bff63",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r3_072/eval_gate1_r3.py",
+      "source_sha256": "fe68bb50705515bcc740a5b221820a3f4dfd2302ca07e3a6914701e7ae298ebc"
+    },
+    {
+      "path": "experiments/072/extract_r3_p40.cu",
+      "role": "cuda_extractor",
+      "sha256": "7fe645b5aef9d34aa56a373104b790280a5a5090d9fbe69e9a4ffe1f0e03291e",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r3_072/extract_r3_p40.cu",
+      "source_sha256": "7fe645b5aef9d34aa56a373104b790280a5a5090d9fbe69e9a4ffe1f0e03291e"
+    },
+    {
+      "path": "experiments/072/gate2_run_r3.py",
+      "role": "eval_script",
+      "sha256": "edebafe180d87ffd11545ec7dbf6cafc51e0346a080936a691554a0823d71fb8",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r3_072/gate2_run_r3.py",
+      "source_sha256": "28eef311bf868605a3a9e4455afc6d2eb919a1c983d3d837a6a9f3868edf516a"
+    },
+    {
+      "path": "experiments/072/model_r3.py",
+      "role": "model_definition",
+      "sha256": "186b1740ca5630a7c6d410ca9070ab55771ad00443085e20edd4b3ac35c285b5",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r3_072/model_r3.py",
+      "source_sha256": "186b1740ca5630a7c6d410ca9070ab55771ad00443085e20edd4b3ac35c285b5"
+    },
+    {
+      "path": "experiments/072/train_r3_p40.cu",
+      "role": "cuda_trainer",
+      "sha256": "45698e9af718bb5edf17338bbbf30bdb35e482ae620f3314430eb55628bc829a",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r3_072/train_r3_p40.cu",
+      "source_sha256": "45698e9af718bb5edf17338bbbf30bdb35e482ae620f3314430eb55628bc829a"
+    },
+    {
+      "path": "experiments/072/verify_parity_r3.py",
+      "role": "parity_check",
+      "sha256": "663f5c6ffb79bf3329f2c2cd0a8c8daf4cd40b51f0095eda1c6cafa6c9cda8c1",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r3_072/verify_parity_r3.py",
+      "source_sha256": "bd52437bbd9575e185be054dc659acda2ff4e664da867392bbe952e4ba10b8dc"
+    },
+    {
+      "path": "experiments/073/probe_engine_p40.cu",
+      "role": "cuda_probe",
+      "sha256": "530643a4a0855f48bbaedbb0c64c8925e4491e726aa1d5b9902cc122dc793578",
+      "source_logical_id": "v6-idea18-1214/v3_probe_j_073/probe_engine_p40.cu",
+      "source_sha256": "530643a4a0855f48bbaedbb0c64c8925e4491e726aa1d5b9902cc122dc793578"
+    },
+    {
+      "path": "experiments/073/run_probe_073.py",
+      "role": "probe_runner",
+      "sha256": "1121e1eae862ea460cb2b0700a88c7ffd892e0fde422c869127ab0d6eaa68cad",
+      "source_logical_id": "v6-idea18-1214/v3_probe_j_073/run_probe_073.py",
+      "source_sha256": "8f55a051078b592df731fcaab194cae2d02230d5de2570c6e0cbbc53fcf5b54d"
+    },
+    {
+      "path": "experiments/073/verify_step0.py",
+      "role": "parity_check",
+      "sha256": "ed497aa7f9be3f078934c6546254864bff9e32972f4499910104f508b44738d1",
+      "source_logical_id": "v6-idea18-1214/v3_probe_j_073/verify_step0.py",
+      "source_sha256": "2a1b5220179c59ce83b9a340757d9d2ef3fe9402f3256b392fb63b420d3df449"
+    },
+    {
+      "path": "experiments/074/convert_to_pt_r4s1.py",
+      "role": "weight_converter",
+      "sha256": "78f68f891a26553f0abe4322da44aa83b60b0b25ba6a73a2466f2df5dd285b7b",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r4_stage1_074/convert_to_pt_r4s1.py",
+      "source_sha256": "dcdbb45b67ccaf62613c43452f3a527ba7f160b96b2e1cdee600e4e7f80ed4b3"
+    },
+    {
+      "path": "experiments/074/eval_r4s1_074.py",
+      "role": "eval_script",
+      "sha256": "c470f5a4043f8bd1f71934f8151d91f20f649f9d27075a58ec275d3b183e705d",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r4_stage1_074/eval_r4s1_074.py",
+      "source_sha256": "3472db85dbb513774190c9c1ba750aa9da2bae978caf32384de9105938dfb3cf"
+    },
+    {
+      "path": "experiments/074/model_r4s1.py",
+      "role": "model_definition",
+      "sha256": "c74a5e126b572c958bb601f389f409234b81c5a60b349c73f3676144945b1d17",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r4_stage1_074/model_r4s1.py",
+      "source_sha256": "2ddaab59aebd54ccd1015ef8ce08584425a881fe4a899b1bba48de173f2e9505"
+    },
+    {
+      "path": "experiments/074/train_r4s1_p40.cu",
+      "role": "cuda_trainer",
+      "sha256": "ec9f6492bfa75dc3558aca8c1bb01186cf0210473b5263056b9d826d9bdff973",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r4_stage1_074/train_r4s1_p40.cu",
+      "source_sha256": "ec9f6492bfa75dc3558aca8c1bb01186cf0210473b5263056b9d826d9bdff973"
+    },
+    {
+      "path": "experiments/074/verify_step0_r4s1.py",
+      "role": "parity_check",
+      "sha256": "0d38040f0b76f2b9def9063f5762fbcfc159d737c99909b1194bd1b89b385f00",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r4_stage1_074/verify_step0_r4s1.py",
+      "source_sha256": "3bb624beb3a28f994125c6a0bf7cf8edc334f6ffe72e2f16868eb2378c591fec"
+    },
+    {
+      "path": "experiments/075/eval_r5_075.py",
+      "role": "eval_script",
+      "sha256": "1cbb2863a8423a401e246dcddbe36808f8dd0fbf737609806f2f1edd6c88b3f9",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r5_stage1_075/eval_r5_075.py",
+      "source_sha256": "7f48b27a0ccc6983b7e83451f0e2fa70e7bfe2e17e0914f0577d4e07f33bc119"
+    },
+    {
+      "path": "experiments/075/model_r5.py",
+      "role": "model_definition",
+      "sha256": "4d179eb7e3dfd8bb1c455367b4cc08c91c3858a1d42ffe50dbe2e5650dab5144",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r5_stage1_075/model_r5.py",
+      "source_sha256": "77cb76de28cf90f349e395960ddfcf481a095f5cf3f11d9bf04426ec7e406b1a"
+    },
+    {
+      "path": "experiments/075/train_all_r5.py",
+      "role": "train_runner",
+      "sha256": "7fdf493a89f4d5e2e8a20e2184b35401ca06590af008c0f7600035f1a7aba9ed",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r5_stage1_075/train_all_r5.py",
+      "source_sha256": "dac741c77666171557cbaa3799bd9589d226459f1312a846029b4fda94121889"
+    },
+    {
+      "path": "experiments/075/train_r5_p40.cu",
+      "role": "cuda_trainer",
+      "sha256": "6dad38acedc5f36188e0e2bfe8abea161dc439fc0fdbbd32ee9d5fae801db890",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r5_stage1_075/train_r5_p40.cu",
+      "source_sha256": "6dad38acedc5f36188e0e2bfe8abea161dc439fc0fdbbd32ee9d5fae801db890"
+    },
+    {
+      "path": "experiments/075/verify_step0_r5.py",
+      "role": "parity_check",
+      "sha256": "7ecdaa4ad19eec0c3c88417eb75588d57f9767dde9f80ffa86caaf8056fc13c5",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r5_stage1_075/verify_step0_r5.py",
+      "source_sha256": "e35029047a5f56680fae98e14644b36cc3dfb35f38bb31535fd2a83f6ed2141b"
+    },
+    {
+      "path": "experiments/076/build_rand_dist.py",
+      "role": "control_builder",
+      "sha256": "70d1fc6c61511feb627f334b0705d5519610e8d0423691b5b7a1def0d8436c1b",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r5_ctrl_076/build_rand_dist.py",
+      "source_sha256": "4352cc096e62e21d03e91be8d6d9e1bee903eeea648d346e198f28cdeea1321d"
+    },
+    {
+      "path": "experiments/076/eval_076.py",
+      "role": "eval_script",
+      "sha256": "703abc9d3499d2b4a79131f2dfa3c21605842f11e6acd019721dc139463d6b49",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r5_ctrl_076/eval_076.py",
+      "source_sha256": "a89862e8834ed71284fed792b8e6ce14677b22c4650369dc93ff62fb87c0f2dc"
+    },
+    {
+      "path": "experiments/076/model_r5_076.py",
+      "role": "model_definition",
+      "sha256": "837d6d3cb75678ba5c6305572a39a7384a0c8e998076c035310c63cc65874ddf",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r5_ctrl_076/model_r5_076.py",
+      "source_sha256": "7b111eca318a33452d0e4575df7a338fc4a3b885c18b4a6de9340bd66ccd9846"
+    },
+    {
+      "path": "experiments/076/train_hierrand_076.py",
+      "role": "train_runner",
+      "sha256": "c8dde0f1bc8c4d6ce62d033eaf091bddbf47d40310f5544ba931a8678f66abdd",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r5_ctrl_076/train_hierrand_076.py",
+      "source_sha256": "ff3ad56c30c3e5807c3971ee7dd79cb2260da088864c86bd33389a890314c714"
+    },
+    {
+      "path": "experiments/076/train_r5_076.cu",
+      "role": "cuda_trainer",
+      "sha256": "7aa0620f66abd957cd5569ca21693aa22ed1e52fab98c6dcf0134b6cf84a9541",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r5_ctrl_076/train_r5_076.cu",
+      "source_sha256": "7aa0620f66abd957cd5569ca21693aa22ed1e52fab98c6dcf0134b6cf84a9541"
+    },
+    {
+      "path": "experiments/076/verify_step0_076.py",
+      "role": "parity_check",
+      "sha256": "1fa28c11e2e8a7c4218b856f9d2e6de59d92337162076ef14a59a2a2284ae31d",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r5_ctrl_076/verify_step0_076.py",
+      "source_sha256": "3e9b13a57e636571200cd1d236d622b4e6fd4eeb6109f2b8be5d5e48d5b28cc2"
+    },
+    {
+      "path": "experiments/077/eval_077.py",
+      "role": "eval_script",
+      "sha256": "5c9d0f72921922db0b976d1f1bbcfa9ed8109af8288ee9488de86b0534923fc2",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r6a_077/eval_077.py",
+      "source_sha256": "b0ff4d676cdcb2987dab5c870a3e48c97c1c407ebad3cbf14be0f05c0e9e601f"
+    },
+    {
+      "path": "experiments/077/model_r6a_077.py",
+      "role": "model_definition",
+      "sha256": "5c5c403eb61d3d074ea8671ba01e51c0e5a98bd9ad7a3e17a2e2d8e75083bc3d",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r6a_077/model_r6a_077.py",
+      "source_sha256": "60485758681e1ce34ec352c64e83b566c3e305adaedaaaa3706c9fae4167aa4f"
+    },
+    {
+      "path": "experiments/077/train_r6a_077.cu",
+      "role": "cuda_trainer",
+      "sha256": "62dc33b93db1dfec578de1c3c739d9ae1c04b7533c3155db486ebc541376e49a",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r6a_077/train_r6a_077.cu",
+      "source_sha256": "62dc33b93db1dfec578de1c3c739d9ae1c04b7533c3155db486ebc541376e49a"
+    },
+    {
+      "path": "experiments/077/train_r6a_077.py",
+      "role": "train_runner",
+      "sha256": "af9f34058a190f5d01c430e0e2191f68f2e761c28d81466382f6b6bffa6288b5",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r6a_077/train_r6a_077.py",
+      "source_sha256": "970a9e541cdc762f35acc1fd576b0234a502718dca4c851143f848ff2b808f85"
+    },
+    {
+      "path": "experiments/077/verify_step0_077.py",
+      "role": "parity_check",
+      "sha256": "6f69cc878fcbd2c404d6d8d65cad46978495a1d467690d4249d256f77b03f52f",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r6a_077/verify_step0_077.py",
+      "source_sha256": "bf117752fa51f26145dd7d2cba7e0583c998fc903d053e9b21633676946aa866"
+    },
+    {
+      "path": "experiments/078/eval_r6b_078.py",
+      "role": "eval_script",
+      "sha256": "b0306f96488d8655e657c35027803e3574625f9dc177a96db6ed0b3da529ceb2",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r6b_078/eval_r6b_078.py",
+      "source_sha256": "2acf569b0bb6c54fefb863e1122f0c6387168cbeb42dc02efe4df2a8a8c874b9"
+    },
+    {
+      "path": "experiments/078/model_r6b.py",
+      "role": "model_definition",
+      "sha256": "717d5d4fffe5b39d203c403ca1c57f3b5582c1706d5be966f3cb21e2e0b44692",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r6b_078/model_r6b.py",
+      "source_sha256": "2262054e13673c1a2414b8236271d38b25477355d2a075929e11a3d59e469eb2"
+    },
+    {
+      "path": "experiments/078/r6b_base.cuh",
+      "role": "cuda_header",
+      "sha256": "949bc5344549f1f6f60007991ac28bff7e506c2fdabd806bafd5b279a607f9e3",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r6b_078/r6b_base.cuh",
+      "source_sha256": "949bc5344549f1f6f60007991ac28bff7e506c2fdabd806bafd5b279a607f9e3"
+    },
+    {
+      "path": "experiments/078/train_all_r6b.py",
+      "role": "train_runner",
+      "sha256": "bb328adb81e8a1d8e418d42fe63df17d42607cf6728d6342cd57009430b2c89f",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r6b_078/train_all_r6b.py",
+      "source_sha256": "6baeaec19ba1679a09ef03cef736a2ae7cc829bb8543ac23a17a492b05fe6aef"
+    },
+    {
+      "path": "experiments/078/train_r6b_p40.cu",
+      "role": "cuda_trainer",
+      "sha256": "9f464f456aed31737e3e7c00a1ce93656fd2e48127319ccf8e7101588d9e2d0d",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r6b_078/train_r6b_p40.cu",
+      "source_sha256": "9f464f456aed31737e3e7c00a1ce93656fd2e48127319ccf8e7101588d9e2d0d"
+    },
+    {
+      "path": "experiments/078/verify_step0_r6b.py",
+      "role": "parity_check",
+      "sha256": "7ec265875025f408682e407fcdf9db6d2bff92d947fe9f84f9d1089ec8223581",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r6b_078/verify_step0_r6b.py",
+      "source_sha256": "2fd787096c57b2eab3619ae160a90d3928cb824022670b533b4785087675f3a3"
+    },
+    {
+      "path": "experiments/079/eval_079.py",
+      "role": "eval_script",
+      "sha256": "aa149b713114d6cc6d5ffe57c28a8a0a62327eff56beaae823c82ca0441dd417",
+      "source_logical_id": "v6-idea18-1214/v3_p40_hnet_boundary_079/eval_079.py",
+      "source_sha256": "4a93ed8c2089ee19e07a34d591dbdb82e68db75bb06cb71a782164511332dc62"
+    },
+    {
+      "path": "experiments/079/model_r7_hnet_079.py",
+      "role": "model_definition",
+      "sha256": "acdecebfb2d2ab861ab98a416b3aa3f0587eb7f9656733d6860003402e963f96",
+      "source_logical_id": "v6-idea18-1214/v3_p40_hnet_boundary_079/model_r7_hnet_079.py",
+      "source_sha256": "d909fe1fb16edf2b149fd898ecf8f5b97219b9760b7f86e93e3f2fd485bed7ff"
+    },
+    {
+      "path": "experiments/079/train_r7_hnet_079.cu",
+      "role": "cuda_trainer",
+      "sha256": "ece9067db34efea2908ba4a45e4e1e2076615a101b6fe416fd2ae87eb5156b32",
+      "source_logical_id": "v6-idea18-1214/v3_p40_hnet_boundary_079/train_r7_hnet_079.cu",
+      "source_sha256": "ece9067db34efea2908ba4a45e4e1e2076615a101b6fe416fd2ae87eb5156b32"
+    },
+    {
+      "path": "experiments/079/train_r7_hnet_079.py",
+      "role": "train_runner",
+      "sha256": "3dee5d86c8b601a59c1660e290ea9fccc1715d199fcce2010d77b45fd859bd5c",
+      "source_logical_id": "v6-idea18-1214/v3_p40_hnet_boundary_079/train_r7_hnet_079.py",
+      "source_sha256": "85881d0e7e4c0fd0f63b8fc448d42d3cb96afc50b6fd2733fc5aae8d7651963d"
+    },
+    {
+      "path": "experiments/079/verify_step0_079.py",
+      "role": "parity_check",
+      "sha256": "4597b86d8ff94c7a8c779194bab3756fdfdc0d5b06dbebc4c17851673ae63026",
+      "source_logical_id": "v6-idea18-1214/v3_p40_hnet_boundary_079/verify_step0_079.py",
+      "source_sha256": "5be03048bfc9f15f8a6a9f05b56b8a770a9e375dab4266eb75a452931eebec05"
+    },
+    {
+      "path": "experiments/080/eval_planbc_080.py",
+      "role": "eval_script",
+      "sha256": "98bc451fdd34b035c79c5a03ade0e1fc4130ac0c6fa3bba5187555b3c93af73e",
+      "source_logical_id": "v6-idea18-1214/v3_p40_planbc_080/eval_planbc_080.py",
+      "source_sha256": "bf0b524e6a08739d3e6e76dbf5df2071510709927c3dfb4fddec5fbc5a36e156"
+    },
+    {
+      "path": "experiments/080/model_planbc.py",
+      "role": "model_definition",
+      "sha256": "5438444d6efd631c7e75b33faebc7739e7550d21adaac5a41c25b7ffbc6a4745",
+      "source_logical_id": "v6-idea18-1214/v3_p40_planbc_080/model_planbc.py",
+      "source_sha256": "49ef4c1b3e7ca439798f30f1494931a9e61908d136841cbcc522b9cbc6aefc66"
+    },
+    {
+      "path": "experiments/080/r6b_base.cuh",
+      "role": "cuda_header",
+      "sha256": "949bc5344549f1f6f60007991ac28bff7e506c2fdabd806bafd5b279a607f9e3",
+      "source_logical_id": "v6-idea18-1214/v3_p40_planbc_080/r6b_base.cuh",
+      "source_sha256": "949bc5344549f1f6f60007991ac28bff7e506c2fdabd806bafd5b279a607f9e3"
+    },
+    {
+      "path": "experiments/080/train_all_planbc.py",
+      "role": "train_runner",
+      "sha256": "c2709046fc54b08bf3caa209a4f88a9d4077e906b23ec642c438edcebefc29fd",
+      "source_logical_id": "v6-idea18-1214/v3_p40_planbc_080/train_all_planbc.py",
+      "source_sha256": "849a248f8f4ef9872be5c38ea2e3a09fafbe1cf62bf02dc0c6520427e53121e5"
+    },
+    {
+      "path": "experiments/080/train_planbc_p40.cu",
+      "role": "cuda_trainer",
+      "sha256": "95b1650f852cd64afc19e5aaa12262c10991f76a9d4f4911fbebf32d01305030",
+      "source_logical_id": "v6-idea18-1214/v3_p40_planbc_080/train_planbc_p40.cu",
+      "source_sha256": "95b1650f852cd64afc19e5aaa12262c10991f76a9d4f4911fbebf32d01305030"
+    },
+    {
+      "path": "experiments/080/verify_step0_planbc.py",
+      "role": "parity_check",
+      "sha256": "9518194b3bdbb3eabaea129832e799acdb19d5a84d3c0275847783b4e08bdf71",
+      "source_logical_id": "v6-idea18-1214/v3_p40_planbc_080/verify_step0_planbc.py",
+      "source_sha256": "4c8e9d6e734252b1ef0f232c8a5382351ed31595fc91f7d68896aea4bbdbb806"
+    },
+    {
+      "path": "experiments/082/eval_082.py",
+      "role": "eval_script",
+      "sha256": "b7bedaa595ae96d6e810c9e8e40b5042238f07fa5388b34f3aca1c0e739010c5",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_unified_082/eval_082.py",
+      "source_sha256": "81c27420779612aff5e7d3781a153cade3641cfcd811607c4463135a944c9293"
+    },
+    {
+      "path": "experiments/082/model_r8_082.py",
+      "role": "model_definition",
+      "sha256": "7588c1755413b3bf27317a588c6e4b1f9c6d68ea039614f85cc767a88ebd40d1",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_unified_082/model_r8_082.py",
+      "source_sha256": "59b3417043a55fa4c5ae10ab22e76a6563c21117f5df87231cfab3fdc7aeae36"
+    },
+    {
+      "path": "experiments/082/train_r8_082.cu",
+      "role": "cuda_trainer",
+      "sha256": "486b8a6bb9a5d3a84e0ea4e470e033bd9c006b77f0d0dec642236b314806209e",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_unified_082/train_r8_082.cu",
+      "source_sha256": "486b8a6bb9a5d3a84e0ea4e470e033bd9c006b77f0d0dec642236b314806209e"
+    },
+    {
+      "path": "experiments/082/train_r8_082.py",
+      "role": "train_runner",
+      "sha256": "6e493dcb9aa486886901da1a19ede470f0fbf2ced3f2a50544df892cbfc0ee7d",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_unified_082/train_r8_082.py",
+      "source_sha256": "86457cfbfd0cfce5fe2237f4480dfb2d78112ac2a948c89fefacfdb7bed61177"
+    },
+    {
+      "path": "experiments/082/verify_step0_082.py",
+      "role": "parity_check",
+      "sha256": "7e93580ef0c2f90980f1024a326ffe65b09a602e5662d2d37efa2e37a8505f18",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_unified_082/verify_step0_082.py",
+      "source_sha256": "cd98b04844322aa00787d304eed7dbae9784656df25b830e45810a4394e8ecd1"
+    },
+    {
+      "path": "experiments/083/build_hazard_083.py",
+      "role": "control_builder",
+      "sha256": "45eea7a9e0eac8107506fc68f5a1f8a975458c869b70d2938ac2585d2f63a331",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_audit_controls_083/build_hazard_083.py",
+      "source_sha256": "77963f1fd642cc4b38c73dd6876ef411e170a5180d22abe34eebc65bfff0d9af"
+    },
+    {
+      "path": "experiments/083/eval_083.py",
+      "role": "eval_script",
+      "sha256": "982eb55d4f7b67e0beba11dc40fe1566a38c69cec68b9643b580d5f7624b9e82",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_audit_controls_083/eval_083.py",
+      "source_sha256": "e5be9092e6c3b3fbed2de1f9d9fda11dbeb71409e6b659bf5c05ba42b9aee79d"
+    },
+    {
+      "path": "experiments/083/model_tstd_083.py",
+      "role": "model_definition",
+      "sha256": "cea1ba685a63ef93ca64420c054cd828546ee55c9174bed3b9e3505248b79d20",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_audit_controls_083/model_tstd_083.py",
+      "source_sha256": "cea1ba685a63ef93ca64420c054cd828546ee55c9174bed3b9e3505248b79d20"
+    },
+    {
+      "path": "experiments/083/part1_audit_083.py",
+      "role": "audit_script",
+      "sha256": "169e0df74f1cfefdfc5d5cf5658e1fd3478038cf30f68b59ec0322e42eda0353",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_audit_controls_083/part1_audit_083.py",
+      "source_sha256": "553461ac1611648d7277ecd47601722f1b843f1fb4067ad3301328ec34e31643"
+    },
+    {
+      "path": "experiments/083/rand_hazard_meta.json",
+      "role": "experiment_metadata",
+      "sha256": "e0a8cb32a2a99cd5a43bdc5cad7861de96785a369aa9f166a612d324d310ceff",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_audit_controls_083/rand_hazard_meta.json",
+      "source_sha256": "e0a8cb32a2a99cd5a43bdc5cad7861de96785a369aa9f166a612d324d310ceff"
+    },
+    {
+      "path": "experiments/083/train_part2_083.py",
+      "role": "train_runner",
+      "sha256": "c4e1bc2bf969e721c9455115c7665e2e6081b2f0074b2a21803889ee2f8f1d53",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_audit_controls_083/train_part2_083.py",
+      "source_sha256": "cd47e653e96235c4caaa8c5e6effa211afcf5d6c9fd5d44720dbcb393cb71c73"
+    },
+    {
+      "path": "experiments/083/train_r8_083.cu",
+      "role": "cuda_trainer",
+      "sha256": "f693402bb859e773913ccf020c8cd6ca7360bf2db4237753bade8af506b84698",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_audit_controls_083/train_r8_083.cu",
+      "source_sha256": "f693402bb859e773913ccf020c8cd6ca7360bf2db4237753bade8af506b84698"
+    },
+    {
+      "path": "experiments/083/train_tstd_083.cu",
+      "role": "cuda_trainer",
+      "sha256": "5568d3dd1b2724c7f9c298b112f70c891b1c073c7882ad4dba868cd0e485de81",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_audit_controls_083/train_tstd_083.cu",
+      "source_sha256": "5568d3dd1b2724c7f9c298b112f70c891b1c073c7882ad4dba868cd0e485de81"
+    },
+    {
+      "path": "experiments/083/verify_step0_083.py",
+      "role": "parity_check",
+      "sha256": "9f905044e3d1a9795be204d0d2f3be6df0e0aefa292eae28ac361c69934d2c36",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_audit_controls_083/verify_step0_083.py",
+      "source_sha256": "7b4db32137dfc5343cf868aec0b14d5aaee83bbb58c45e96174f30fb2ce1b13c"
+    },
+    {
+      "path": "experiments/084/eval_084.py",
+      "role": "eval_script",
+      "sha256": "d26151b78cf380cab85468c9e8c15db53a5f3d4154985f30987acbcc3f7816bc",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_k2_3seed_084/eval_084.py",
+      "source_sha256": "1abfdb2fbe93f8055eaf50ffff11d1d9cfc93584118e12ba69ff9c5b16e5a12d"
+    },
+    {
+      "path": "experiments/084/model_r8k2_084.py",
+      "role": "model_definition",
+      "sha256": "5c8f9c6a43549ff139be2e74bc8a4d7dd2be7bda02bbb3a478562d0843161177",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_k2_3seed_084/model_r8k2_084.py",
+      "source_sha256": "c9d3b8433a9b2a63356c36746df6162d3f6414d1ab02c204058edde0544d4e33"
+    },
+    {
+      "path": "experiments/084/model_tstd_084.py",
+      "role": "model_definition",
+      "sha256": "cea1ba685a63ef93ca64420c054cd828546ee55c9174bed3b9e3505248b79d20",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_k2_3seed_084/model_tstd_084.py",
+      "source_sha256": "cea1ba685a63ef93ca64420c054cd828546ee55c9174bed3b9e3505248b79d20"
+    },
+    {
+      "path": "experiments/084/rand_hazard_meta.json",
+      "role": "experiment_metadata",
+      "sha256": "e0a8cb32a2a99cd5a43bdc5cad7861de96785a369aa9f166a612d324d310ceff",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_k2_3seed_084/rand_hazard_meta.json",
+      "source_sha256": "e0a8cb32a2a99cd5a43bdc5cad7861de96785a369aa9f166a612d324d310ceff"
+    },
+    {
+      "path": "experiments/084/train_3seed_084.py",
+      "role": "train_runner",
+      "sha256": "232a886eafc70ee1b41e7644473e6c982973ac65c461dbb25129cf98307e3519",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_k2_3seed_084/train_3seed_084.py",
+      "source_sha256": "775117a76c291c879d492c930baade39bbb59cbc2d3047b9e0b04ebff88df471"
+    },
+    {
+      "path": "experiments/084/train_manifest_084.json",
+      "role": "experiment_metadata",
+      "sha256": "84ef3fbf6ec0e99c01d1786697f3fa83559f41f1c6343b7cb792746bc3f92d05",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_k2_3seed_084/train_manifest_084.json",
+      "source_sha256": "84ef3fbf6ec0e99c01d1786697f3fa83559f41f1c6343b7cb792746bc3f92d05"
+    },
+    {
+      "path": "experiments/084/train_r8k2_084.cu",
+      "role": "cuda_trainer",
+      "sha256": "845225fa030c3dcf2b718ea06ff869c4e40f4121ef5f5eab67ca571f0f2a6d9f",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_k2_3seed_084/train_r8k2_084.cu",
+      "source_sha256": "845225fa030c3dcf2b718ea06ff869c4e40f4121ef5f5eab67ca571f0f2a6d9f"
+    },
+    {
+      "path": "experiments/084/train_tstd_084.cu",
+      "role": "cuda_trainer",
+      "sha256": "5568d3dd1b2724c7f9c298b112f70c891b1c073c7882ad4dba868cd0e485de81",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_k2_3seed_084/train_tstd_084.cu",
+      "source_sha256": "5568d3dd1b2724c7f9c298b112f70c891b1c073c7882ad4dba868cd0e485de81"
+    },
+    {
+      "path": "experiments/084/verify_step0_084.py",
+      "role": "parity_check",
+      "sha256": "61b1876ae0af1346d1fb829de0714ef1351a0b6c300284ab9b7c927dc3492918",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_k2_3seed_084/verify_step0_084.py",
+      "source_sha256": "dbc036858486d9ae8e6bf1f38d98067d9ab0b9beb0972b3e4855140422170745"
+    },
+    {
+      "path": "experiments/085/common_085.cuh",
+      "role": "cuda_header",
+      "sha256": "a6eaec9aafb6095f5d181dbd57b316bdcb58b544d4658856ed6ecc46325dca0b",
+      "source_logical_id": "v6-idea18-1214/v3_p40_gate3_speed_085/common_085.cuh",
+      "source_sha256": "a6eaec9aafb6095f5d181dbd57b316bdcb58b544d4658856ed6ecc46325dca0b"
+    },
+    {
+      "path": "experiments/085/config_085.json",
+      "role": "bench_config",
+      "sha256": "da0a09bc81360a71a2cf9391da13327966696ee0970f67e1481ae8626b6f5afd",
+      "source_logical_id": "v6-idea18-1214/v3_p40_gate3_speed_085/config_085.json",
+      "source_sha256": "da0a09bc81360a71a2cf9391da13327966696ee0970f67e1481ae8626b6f5afd"
+    },
+    {
+      "path": "experiments/085/engine_gate3_085.cu",
+      "role": "cuda_inference_engine",
+      "sha256": "4d54ff9febfb42494836ef5d1d27432674ca7e94cd7d50cb4e50bdb2ff34204b",
+      "source_logical_id": "v6-idea18-1214/v3_p40_gate3_speed_085/engine_gate3_085.cu",
+      "source_sha256": "4d54ff9febfb42494836ef5d1d27432674ca7e94cd7d50cb4e50bdb2ff34204b"
+    },
+    {
+      "path": "experiments/085/export_weights_085.py",
+      "role": "weight_exporter",
+      "sha256": "91fd32cd4f3491e7452cfa5a4e3573ad22c0efd66ce3e68739695c0957c3db10",
+      "source_logical_id": "v6-idea18-1214/v3_p40_gate3_speed_085/export_weights_085.py",
+      "source_sha256": "54efbb9850ea1142072a1e9de944fb7ba23ca6168fa827dde1f46830f7cce61f"
+    },
+    {
+      "path": "experiments/085/prepare_config_085.py",
+      "role": "bench_config_builder",
+      "sha256": "4aeb0bc69c12238deb923f4fc24bb72847e7b319c6e35eac211c67bfd799aaff",
+      "source_logical_id": "v6-idea18-1214/v3_p40_gate3_speed_085/prepare_config_085.py",
+      "source_sha256": "2aee021119697a177b6f3c994b7548c14c27849db5d42bf4638a6d37bc9299bd"
+    },
+    {
+      "path": "experiments/085/r8k2_engine_085.cuh",
+      "role": "cuda_header",
+      "sha256": "c1a8b7cb11d391bca5d5a3ac29d692ac134efee65909597dd511ce921a1710c9",
+      "source_logical_id": "v6-idea18-1214/v3_p40_gate3_speed_085/r8k2_engine_085.cuh",
+      "source_sha256": "c1a8b7cb11d391bca5d5a3ac29d692ac134efee65909597dd511ce921a1710c9"
+    },
+    {
+      "path": "experiments/085/run_bench_085.py",
+      "role": "bench_runner",
+      "sha256": "429f3e56ee7b6a21b2301de91583e1964287de6e99540b76671459d50da2bdcc",
+      "source_logical_id": "v6-idea18-1214/v3_p40_gate3_speed_085/run_bench_085.py",
+      "source_sha256": "2c13eb9c77728c428c7ed9f6e49413ff001f30301d4ef3a0a703637b83beed82"
+    },
+    {
+      "path": "experiments/085/tstd_engine_085.cuh",
+      "role": "cuda_header",
+      "sha256": "335ed907ebbbc2fa44eec8e0335a189006575c58ff799170494cb25037e144c2",
+      "source_logical_id": "v6-idea18-1214/v3_p40_gate3_speed_085/tstd_engine_085.cuh",
+      "source_sha256": "335ed907ebbbc2fa44eec8e0335a189006575c58ff799170494cb25037e144c2"
+    },
+    {
+      "path": "experiments/085/verify_step0_085.py",
+      "role": "parity_check",
+      "sha256": "a13517676bc5480c825040f715ded7ef509653d2aec39ba40177d637ef942179",
+      "source_logical_id": "v6-idea18-1214/v3_p40_gate3_speed_085/verify_step0_085.py",
+      "source_sha256": "f34e1308ffe5e3e27bd78bbecf2d4bc9dc26e6b7e49140651de4c2726da01478"
+    },
+    {
+      "path": "experiments/086/build_corpora_086.py",
+      "role": "corpus_builder",
+      "sha256": "52c1f36bb8ef6813aae6612fb40fea98ef9bd1ded6f40abc44f01871f3997aee",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8k2_en_code_086/build_corpora_086.py",
+      "source_sha256": "a5f5b86355790e2056027d842d04fefbfcaa6b2605c48ae50eb0df83726afbf9"
+    },
+    {
+      "path": "experiments/086/corpora_summary.json",
+      "role": "corpus_metadata",
+      "sha256": "87acb635a70d419acba280e50916ae0aef000fa0167a73bcc2c4b58b121233fc",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8k2_en_code_086/data/corpora_summary.json",
+      "source_sha256": "87acb635a70d419acba280e50916ae0aef000fa0167a73bcc2c4b58b121233fc"
+    },
+    {
+      "path": "experiments/086/eval_086.py",
+      "role": "eval_script",
+      "sha256": "34bcf059980a0e1e136d9054c0d188f84bab4f82ac5f3bd296cb20c489bdc51f",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8k2_en_code_086/eval_086.py",
+      "source_sha256": "20bc84552ddf69e40aec491d828f874ee055f6be11e296337bbb32f3e31f46e1"
+    },
+    {
+      "path": "experiments/086/grams_n.cpp",
+      "role": "decontamination_cpp",
+      "sha256": "599d82b821b850567e6f7a41383bc34270c3bb0e335a62319c20f21ee74d3a4c",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8k2_en_code_086/grams_n.cpp",
+      "source_sha256": "599d82b821b850567e6f7a41383bc34270c3bb0e335a62319c20f21ee74d3a4c"
+    },
+    {
+      "path": "experiments/086/train_086.py",
+      "role": "train_runner",
+      "sha256": "4a8e2db7af1bdd0456fa544cc8237a11e979fa80b4ef7dcd668e3d0824666fe5",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8k2_en_code_086/train_086.py",
+      "source_sha256": "787b0bff995911e4d1b7f128ab7f9047e752c9a38d14a86b9d1af3ff711a6328"
+    },
+    {
+      "path": "experiments/087/SEALED_FREEZE_MANIFEST_PUBLIC.sha256",
+      "role": "freeze_manifest_public",
+      "sha256": "558ed2ae220ba2c92baf97d8c8f85dd2b4b38653f074f920004482570f164b59",
+      "source_logical_id": "v6-idea18-1214/v3_p40_sealed_test_087/SEALED_FREEZE_MANIFEST.sha256",
+      "source_sha256": "3efe1c39526cd7630efc64765a84042eb3b90b624357ea5b9a79115b4a221746"
+    },
+    {
+      "path": "experiments/087/eval_sealed_087.py",
+      "role": "eval_script",
+      "sha256": "64b9f6fb52975cb434511da6da7c4ef82e94a7b901bcd9c82dbf4d7c4f06e645",
+      "source_logical_id": "v6-idea18-1214/v3_p40_sealed_test_087/eval_sealed_087.py",
+      "source_sha256": "7469e299f2d52d6a80686c6f56ba85ca5fdd272ed0c67fba13a5dd4b78ebf075"
+    },
+    {
+      "path": "experiments/087/freeze_dev_lambda_087.py",
+      "role": "freeze_script",
+      "sha256": "809d7e7e57ddb3f5c60ce5dc21007b84df2365f39b754a288e830dc0100f096e",
+      "source_logical_id": "v6-idea18-1214/v3_p40_sealed_test_087/freeze_dev_lambda_087.py",
+      "source_sha256": "8510e8d897d8a31575a09147f40fe05115efea9bfe26832f41d275a4be3b7b12"
+    },
+    {
+      "path": "experiments/087/frozen_lambda_dev_084.json",
+      "role": "frozen_hyperparams",
+      "sha256": "e3c584f4e884462a2d7784839359dfb0b40bc2dee34c0a79fc0f6e72363d649d",
+      "source_logical_id": "v6-idea18-1214/v3_p40_sealed_test_087/frozen_lambda_dev_084.json",
+      "source_sha256": "e3c584f4e884462a2d7784839359dfb0b40bc2dee34c0a79fc0f6e72363d649d"
+    },
+    {
+      "path": "results/summary_073.json",
+      "role": "experiment_summary",
+      "sha256": "927105a82fd856251ac9cb83863eee8595927843e4bcb310e0fabc0c6c997d4d",
+      "source_logical_id": "v6-idea18-1214/v3_probe_j_073/summary.json",
+      "source_sha256": "7dd1dcb5c3451e42bf67bddec9451f804c2ed211ab72c2a5f14e93d54233fb00"
+    },
+    {
+      "path": "results/summary_074.json",
+      "role": "experiment_summary",
+      "sha256": "faf67f70983a9e93c94a7b814fa64eea1deec66a5a7b7091d0fc8efac367f279",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r4_stage1_074/summary.json",
+      "source_sha256": "faf67f70983a9e93c94a7b814fa64eea1deec66a5a7b7091d0fc8efac367f279"
+    },
+    {
+      "path": "results/summary_075.json",
+      "role": "experiment_summary",
+      "sha256": "5a2a0e26896aa0136028df6a421a919a4431c98c8a51979e0b93db4372f6ce85",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r5_stage1_075/summary.json",
+      "source_sha256": "5a2a0e26896aa0136028df6a421a919a4431c98c8a51979e0b93db4372f6ce85"
+    },
+    {
+      "path": "results/summary_076.json",
+      "role": "experiment_summary",
+      "sha256": "63a3a936e7a1d055a7a2eceeb25c3a93372d82e58b7c16e12145416a35134996",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r5_ctrl_076/summary.json",
+      "source_sha256": "63a3a936e7a1d055a7a2eceeb25c3a93372d82e58b7c16e12145416a35134996"
+    },
+    {
+      "path": "results/summary_077.json",
+      "role": "experiment_summary",
+      "sha256": "601c8d0f319249efd17a814029f59ed14ee889b15e4aa9468b5bd48018c293ae",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r6a_077/summary.json",
+      "source_sha256": "601c8d0f319249efd17a814029f59ed14ee889b15e4aa9468b5bd48018c293ae"
+    },
+    {
+      "path": "results/summary_078.json",
+      "role": "experiment_summary",
+      "sha256": "53a5d76b07dee6ebd00c00e926472622220542261952c3ebfcf512e806bc5e49",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r6b_078/summary.json",
+      "source_sha256": "53a5d76b07dee6ebd00c00e926472622220542261952c3ebfcf512e806bc5e49"
+    },
+    {
+      "path": "results/summary_079.json",
+      "role": "experiment_summary",
+      "sha256": "07ffa787e7cb88097dbf1feb18ed1424e6260e25a40f29fc6baf10cda1a80439",
+      "source_logical_id": "v6-idea18-1214/v3_p40_hnet_boundary_079/summary.json",
+      "source_sha256": "07ffa787e7cb88097dbf1feb18ed1424e6260e25a40f29fc6baf10cda1a80439"
+    },
+    {
+      "path": "results/summary_080.json",
+      "role": "experiment_summary",
+      "sha256": "94898e064bb3e5b7fcb8856a3b6e1900321c9e3c6202550eeaebef662f7ecce4",
+      "source_logical_id": "v6-idea18-1214/v3_p40_planbc_080/summary.json",
+      "source_sha256": "94898e064bb3e5b7fcb8856a3b6e1900321c9e3c6202550eeaebef662f7ecce4"
+    },
+    {
+      "path": "results/summary_082.json",
+      "role": "experiment_summary",
+      "sha256": "6c13e927cfcff31c5ce8a9ef91a448852ed36aca60269fcfd021e3fbfb6b247b",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_unified_082/summary.json",
+      "source_sha256": "6c13e927cfcff31c5ce8a9ef91a448852ed36aca60269fcfd021e3fbfb6b247b"
+    },
+    {
+      "path": "results/summary_083.json",
+      "role": "experiment_summary",
+      "sha256": "2a99d4c2cff56064b72e120e04cd14ceb96a6d239b65c29b3c9468c211a8e159",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_audit_controls_083/summary.json",
+      "source_sha256": "2a99d4c2cff56064b72e120e04cd14ceb96a6d239b65c29b3c9468c211a8e159"
+    },
+    {
+      "path": "results/summary_084.json",
+      "role": "experiment_summary",
+      "sha256": "fb7880fa99942dee7d0571e81c971ae4f0dc61d6bf13b3e3fedce335fbe8250a",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8_k2_3seed_084/summary.json",
+      "source_sha256": "fb7880fa99942dee7d0571e81c971ae4f0dc61d6bf13b3e3fedce335fbe8250a"
+    },
+    {
+      "path": "results/summary_085.json",
+      "role": "experiment_summary",
+      "sha256": "1738cdb6877a934512961b1f970ddac5cb704a3621c60c17783551e454a87171",
+      "source_logical_id": "v6-idea18-1214/v3_p40_gate3_speed_085/summary.json",
+      "source_sha256": "1738cdb6877a934512961b1f970ddac5cb704a3621c60c17783551e454a87171"
+    },
+    {
+      "path": "results/summary_086.json",
+      "role": "experiment_summary",
+      "sha256": "5a43cf8142c0e5aa541fbf88d69b2d1e9872ee3bce117a7fe804b41ad5c8488a",
+      "source_logical_id": "v6-idea18-1214/v3_p40_r8k2_en_code_086/summary.json",
+      "source_sha256": "12b220b7ec484b1edbe099e9be31b73173ab646c933e1fe9a63f4c9d481a7495"
+    },
+    {
+      "path": "results/summary_087.json",
+      "role": "experiment_summary",
+      "sha256": "a4e1e4eea73db45320e72f470042c8eeaf24fb5dbef80101ae7284a921c31447",
+      "source_logical_id": "v6-idea18-1214/v3_p40_sealed_test_087/summary.json",
+      "source_sha256": "a4e1e4eea73db45320e72f470042c8eeaf24fb5dbef80101ae7284a921c31447"
+    },
+    {
+      "path": "tests/test_cuda_compile.sh",
+      "role": "cuda_compile_test",
+      "sha256": "c7bde7a4d327f64fd8932b2e0d9b0fda9eb3ac887fd07fb5b10d45ebcd5032b5",
+      "source_logical_id": "public-release/tests/test_cuda_compile.sh",
+      "source_sha256": "c7bde7a4d327f64fd8932b2e0d9b0fda9eb3ac887fd07fb5b10d45ebcd5032b5"
+    },
+    {
+      "path": "tests/test_r8k2_smoke.py",
+      "role": "smoke_test",
+      "sha256": "ee3b0a4609c008ed02dddc309e1362300723375c5e68099b26f47c5bf37c79ed",
+      "source_logical_id": "public-release/tests/test_r8k2_smoke.py",
+      "source_sha256": "ee3b0a4609c008ed02dddc309e1362300723375c5e68099b26f47c5bf37c79ed"
+    },
+    {
+      "path": "tests/test_results_integrity.py",
+      "role": "integrity_test",
+      "sha256": "dafd31f77e655e8d3197cac6c9d4bf8eefa62057340b4c23f376574fb5c1495e",
+      "source_logical_id": "public-release/tests/test_results_integrity.py",
+      "source_sha256": "dafd31f77e655e8d3197cac6c9d4bf8eefa62057340b4c23f376574fb5c1495e"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this repository or reference either Zenodo preprint (both not peer-reviewed), please cite the corresponding work below."
+title: "Singul"
+type: software
+authors:
+  - name: "chitatap_lab"
+repository-code: "https://github.com/i-Qbu/singul"
+license: MIT
+references:
+  - type: article
+    title: "Profiling Batch-1 Serving for a Frozen 552B Sparse MoE: Bandwidth Walls, Routed-Expert Orthogonality, and Geometry-Aware Approximations"
+    authors:
+      - name: "chitatap_lab"
+    year: 2026
+    doi: "10.5281/zenodo.25216582"
+    url: "https://doi.org/10.5281/zenodo.25216582"
+    publisher:
+      name: "Zenodo"
+    notes: "Preprint on Zenodo (not peer-reviewed)."
+  - type: article
+    title: "Decoupling Write Boundaries from Read Depth: Memory-Preserving Hierarchical Recursion for Language Modeling"
+    authors:
+      - name: "chitatap_lab"
+    year: 2026
+    doi: "10.5281/zenodo.25288871"
+    url: "https://doi.org/10.5281/zenodo.25288871"
+    publisher:
+      name: "Zenodo"
+    notes: "Preprint on Zenodo (not peer-reviewed). See research/r8-k2/LIMITATIONS.md for the dataset-label correction notice."

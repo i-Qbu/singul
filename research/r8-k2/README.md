@@ -1,0 +1,128 @@
+# R8-K2: Memory-Preserving Hierarchical Recursion for Language Modeling
+
+> **Correction to the dataset description and Table 3 (Paper 2, DOI: `10.5281/zenodo.25288871`).** "Japanese News" and "JA News" in Paper 2 (`paper2_r8k2_public.tex`, lines 215 and 300) refer to Japanese Wikipedia (`wikimedia/wikipedia`, `20231101.ja`, shard 0, top 45,000 candidate articles; splits: 11,396 `train_main`, 918 `train_sel`, 320 `dev`, 954 `sealed_test`). The reported results use this Wikipedia split. This notice corrects the dataset labels only; no experimental numbers are altered.
+
+**Status:** Active independent research artifact (code, aggregated experiment logs, and standalone verification tests). Both associated papers are **unrefereed preprints on Zenodo (not peer-reviewed)**. This directory is distinct from the frozen 552B MoE inference optimization track in [docs/research/](../../docs/research/).
+
+## Papers & DOI Links
+
+- **Paper 2 (this study — R8-K2, preprint on Zenodo, not peer-reviewed):**  
+  *Decoupling Write Boundaries from Read Depth: Memory-Preserving Hierarchical Recursion for Language Modeling* — `chitatap_lab` (2026).  
+  DOI: [https://doi.org/10.5281/zenodo.25288871](https://doi.org/10.5281/zenodo.25288871)
+- **Paper 1 (companion track — 552B MoE Batch-1 Serving, preprint on Zenodo, not peer-reviewed):**  
+  *Profiling Batch-1 Serving for a Frozen 552B Sparse MoE: Bandwidth Walls, Routed-Expert Orthogonality, and Geometry-Aware Approximations* — `chitatap_lab` (2026).  
+  DOI: [https://doi.org/10.5281/zenodo.25216582](https://doi.org/10.5281/zenodo.25216582)
+
+## Research Goal & Core Hypothesis
+
+**Core Hypothesis:** Natural language exhibits multi-scale hierarchical structure (discourse, sentence, and token scales). If a compact recursive Transformer learns chunk boundaries directly from data—without language-specific hand-crafted rules—and allocates shared recurrent compute selectively across coarse and fine scales, it can match or surpass a parameter- and FLOPs-matched flat Transformer while accelerating single-conversation inference.
+
+**The Bottleneck Uncovered & Resolved:** In practice, adaptive-depth recursive Transformers routinely lose accuracy in closed-loop execution even when a halting selector appears beneficial on an independent per-position table (`I < F` yet `M > F`). Using the `F / I / M / J` closed-loop decomposition (Exp. 073), we diagnosed that **KV-history corruption (`J - F`) accounts for 77.3%–80.1% of the closed-loop degradation (`M - I`)** on a shared-KV recursive baseline (`R3`): varying the exit depth of past tokens alters the KV cache read by future tokens.
+
+**R8-K2** resolves this interference by **decoupling Write Boundaries from Read Depth**:
+1. KV state is written once from a fixed lower layer (`|J - F| = |M - I| = |w_t| = 0.000` by construction and verified empirically).
+2. Read-side depth is allocated dynamically across a 2-loop (`K = 2`) hierarchy—coarse learned chunk-level reasoning in Loop 1 (`90.86%–92.55%` row reduction) followed by wide-FFN token-level refinement in Loop 2—without mutating the shared KV history.
+
+**Open Next Directions (Untested):** While R8-K2 validates this principle at `4.51M` parameters (`ctx = 512`) on Japanese Wikipedia and achieves `2.8195x` prefill / `1.6871x` decode `p05` speedups on Tesla P40 (Exp. 085), our cross-domain test (Exp. 086) also identifies a clear boundary: absolute bpb trails a 16-layer flat Transformer on Python code (`-3.1250%` / `-12.6459%`). These boundaries directly motivate our next open research directions: (1) program-structured hierarchical recursion for deeply nested code, and (2) scaling validation toward `100M+` parameters.
+
+## Architecture Overview
+
+- **Model (`R8-K2-Full`):** `4,511,046` parameters (`4.51M`), `D = 256`, `H = 4`, context length `ctx = 512`, BPE vocabulary `V = 4,096`.
+- **Write-Only Lower Layer:** 1 fixed lower layer writes the causal KV cache once per token, strictly isolating memory state from halting decisions.
+- **H-Net-Style Learned 2-Channel Boundaries & Causal EMA:** A lightweight learned boundary module segments tokens into coarse chunks and maintains causal EMA summaries without lookahead.
+- **Parent-Child Attention Weight Propagation:** Coarse Loop-1 attention weights propagate to token-level Loop-2 queries, recovering the write-once accuracy tax observed in flat write-decoupled baselines (`R5-FlatSep`).
+- **Shared 2-Layer Asymmetric FFN (`512 / 2048`) & `K = 2`:** Loop 1 executes a narrow `512`-channel FFN over coarse chunks (reducing Loop-1 rows by `90.86%–92.55%`), while Loop 2 executes a wide `2,048`-channel FFN only on tokens that do not halt early.
+- **`p_1`-Free Cooperative Halting (`coop_direct`):** A budget-aware cooperative gate trained without evaluating Loop-1 output logits (`p_1`), reducing selector overhead from `13.087%` to `0.305%` FLOPs (Exp. 076, `A_p1` vs. `H0_nop1_hier`).
+
+## Experimental Setup
+
+- **Hardware & Toolchain:** NVIDIA Tesla P40 GPU (24 GB GDDR5, ECC on, `sm_61`), CUDA 12.9, C++20/CUDA training and Cooperative Launch inference engines.
+- **Models Compared:**
+  - `R8-K2-Full`: `4,511,046` parameters (`D = 256, H = 4, ctx = 512, V = 4,096`, `K = 2`, asymmetric FFN `512 / 2048`).
+  - `T_std_eq` (parameter-matched standard Transformer): `4,506,912` parameters, 16 layers, `D = 144, H = 3, FFN = 560, ctx = 512, V = 4,096`.
+- **Datasets:**
+  - Primary Japanese corpus: Japanese Wikipedia (`wikimedia/wikipedia`, `20231101.ja`, shard 0, top 45,000 candidate articles; 11,396 `train_main`, 918 `train_sel`, 320 `dev`, 954 `sealed_test`).
+  - Cross-domain corpora (Exp. 086): English Wikipedia (`wikimedia/wikipedia`, `20231101.en`, CC-BY-SA-3.0/GFDL) and Python Code (`Nan-Do/code-search-net-python`, Apache-2.0).
+
+## Paper-to-Code Mapping Table
+
+| Exp. | Study Role in Paper 2 | Code Directory | Aggregated Result |
+|---|---|---|---|
+| `068` | Japanese Wikipedia BPE (`V=4096`), 13-gram decontamination, split construction | [experiments/068/](experiments/068/) | — (corpus & split builder) |
+| `072` | Shared-KV recursive baseline (`R3`, 3.41M) training & Gate 1/2 setup | [experiments/072/](experiments/072/) | — (baseline for 073) |
+| `073` | `F/I/M/J` KV-history corruption diagnosis (`77.3%–80.1%` of `M-I`) & feature falsification | [experiments/073/](experiments/073/) | [summary_073.json](results/summary_073.json) |
+| `074` | Mixed-depth KV training (`R4-stage1`): fixes `J-F` but degrades base accuracy | [experiments/074/](experiments/074/) | [summary_074.json](results/summary_074.json) |
+| `075` | Write-decoupled hierarchy (`R5-FlatSep`, `R5-HierCount`, `R5-HierParent`) | [experiments/075/](experiments/075/) | [summary_075.json](results/summary_075.json) |
+| `076` | Causal random-boundary control (`R5-HierRand`) & `p_1`-free halting (`H_0`) | [experiments/076/](experiments/076/) | [summary_076.json](results/summary_076.json) |
+| `077` | Honest negative result: counterfactual 1-position boundary gradients (`R6a` / `R6a-fix`) | [experiments/077/](experiments/077/) | [summary_077.json](results/summary_077.json) |
+| `078` | `2x2` factorial study: budget-aware cooperative training vs. word-to-parent requery (`R6b`) | [experiments/078/](experiments/078/) | [summary_078.json](results/summary_078.json) |
+| `079` | H-Net-style learned boundaries (`R7-HNet`) replacing rule-based punctuation boundaries | [experiments/079/](experiments/079/) | [summary_079.json](results/summary_079.json) |
+| `080` | Asymmetric FFN width ablation vs. 2-stage halting (`Plan B/C`) | [experiments/080/](experiments/080/) | [summary_080.json](results/summary_080.json) |
+| `082` | Unified `R8-Full` (`R7-HNet` + write-decoupled parent propagation + asymmetric FFN) | [experiments/082/](experiments/082/) | [summary_082.json](results/summary_082.json) |
+| `083` | Frozen 2-exit vs. 4-exit audit (`K=2` pruning), `RandEMA` hazard table, `T_std_eq` control | [experiments/083/](experiments/083/) | [summary_083.json](results/summary_083.json) |
+| `084` | Primary 3-seed (67/68/69) Japanese `dev` evaluation (`R8-K2-Full` vs. `T_std_eq` / `RandEMA`) | [experiments/084/](experiments/084/) | [summary_084.json](results/summary_084.json) |
+| `085` | C++20/CUDA Cooperative Launch single-conversation speed & numerical parity on Tesla P40 | [experiments/085/](experiments/085/) | [summary_085.json](results/summary_085.json) |
+| `086` | Cross-domain replication & applicability boundaries (`en_wiki`, `py_code`, seed 67) | [experiments/086/](experiments/086/) | [summary_086.json](results/summary_086.json) |
+| `087` | One-shot Japanese `sealed_test` (954 articles, seed 67, dev-frozen `lambda`, zero recalibration) | [experiments/087/](experiments/087/) | [summary_087.json](results/summary_087.json) |
+
+## Key Measured Results
+
+All numbers below are from the aggregated experiment logs in [results/](results/) (95% article-level cluster bootstrap CIs for bpb comparisons; paired conversation-level bootstrap 95% CIs for Exp. 085 speed ratios). Conditions and negative results are kept explicit.
+
+### 1. Japanese `dev` (Exp. 084, 3-seed 67/68/69, 320 articles)
+
+- **`R8-K2-Full` Fixed-2** (`1.846915 bpb`, eff. `1.0142B`) vs. **`T_std_eq` 8,192 steps** (`1.922000 bpb`, `0.9975B`): **`+3.9066%`** `[+3.7010, +4.1201]` (step-matched; note that seed 67's 8,192 checkpoint is a `w_mid` extract from a 9,734-step cosine LR run—see [LIMITATIONS.md](LIMITATIONS.md)).
+- **`R8-K2-Full` Fixed-2** (`1.849599 bpb`, seed 67) vs. **`T_std_eq_match` 9,734 steps** (`1.869543 bpb`, seed 67, train-FLOPs-matched `1.359 PFLOPs` estimated under shared assumptions in [model_r8k2_084.py](experiments/084/model_r8k2_084.py)): **`+1.0668%`** `[+0.8040, +1.3467]`.
+- **`R8-K2-Full` Dynamic `0.8B` `coop_direct`** (`1.857429 bpb`, eff. `0.7999B`):
+  - vs. own `Fmix` (`1.884568 bpb`): **`+1.4401%`** `[+1.3545, +1.5322]`
+  - vs. cross-article band swap: **`+1.1383%`**
+  - vs. `RandEMA (0.8B)`: **`+0.2758%`**
+  - vs. `T_std_eq_match` 9,734 steps (seed 67): **`+0.5067%`**
+- **Loop-1 row reduction:** `92.55%` (3-seed mean); memory-decoupling negative controls `|J - F| = |M - I| = |w_t| = 0.000`.
+
+### 2. Japanese One-Shot `sealed_test` (Exp. 087, seed 67, 954 articles / 1,055,502 tokens)
+
+Evaluated once with `dev`-frozen `lambda` and zero recalibration:
+- **Fixed-2** (`1.930388 bpb`, eff. `1.0133B`) vs. `T_std_eq` 8,192 steps: **`+3.8457%`**; vs. `T_std_eq_match` 9,734 steps: **`+0.9617%`**.
+- **Dynamic `0.8B` `coop_direct`** (`1.940250 bpb`, eff. `0.7970B`) vs. own `Fmix` at matched eff. FLOPs: **`+1.4608%`** `[+1.3645, +1.5885]`; vs. `RandEMA`: **`+0.4451%`**; vs. `T_std_eq_match` 9,734 steps: **`+0.4557%`**.
+- **Loop-1 row reduction:** `91.95%`; negative controls `|J - F| = |M - I| = |w_t| = 0.000`.
+
+### 3. Single-Conversation Inference Speed on Tesla P40 (Exp. 085, seed 67)
+
+C++20/CUDA Cooperative Launch, ABBA/BAAB wall-clock comparison against `T_std_eq_match` (9,734 steps):
+- **Prefill 512 tokens (`p05`):** **`2.8195x`** (`108,067.6 -> 304,698.2 tok/s`).
+- **Free-generation Decode 128 tokens (`p05`):** **`1.6871x`** (`1,918.9 -> 3,237.5 tok/s`).
+- **4,000-token stream (context/KV reset every 512 tokens, 10 conversations; ratio of the 10-conversation mean of per-conversation 1s-window / 10ms-step `p05` throughputs, with paired conversation-level bootstrap 95% CIs):**
+  - Free-generation: **`1.7625x`** (`Dyn08B / Fixed2 = 1.0062x [0.9941, 1.0221]` — dynamic-halting-only speedup is **not** established under greedy free generation).
+  - Teacher-forced: **`1.9742x`** (`Dyn08B / Fixed2 = 1.1457x [1.1354, 1.1551]`).
+- **Numerical parity:** max absolute logit diff `<= 3.58e-5` vs. PyTorch FP32; integer-CDF arithmetic decoding `3/3` articles (`2,429 / 2,429` tokens, `8,389` bytes) `100%` exact.
+
+### 4. Cross-Domain Replication & Failure Boundaries (Exp. 086, seed 67 single-seed `dev`)
+
+- **English Wikipedia (`en_wiki`, CC-BY-SA-3.0/GFDL):** Dynamic `0.8B` vs. `Fmix` **`+1.7612%`**, Fixed-2 vs. `RandEMA` **`+1.2070%`**, Fixed-2 vs. `T_std_eq` 8,192 **`+4.0270%`**, Fixed-2 vs. `T_std_eq_match` 9,734 **`-0.3340%`** `[-0.9463, +0.2461]` (95% CI crosses 0).
+- **Python Code (`py_code`, `Nan-Do/code-search-net-python`, Apache-2.0):** Dynamic `0.8B` vs. `Fmix` **`+2.1862%`** and Loop-1 row reduction `91.93%`, **but Fixed-2 loses in absolute bpb to 16-layer `T_std_eq` (`-3.1250%` at 8,192 steps; `-12.6459%` at 9,734 steps)** and Fixed-2 vs. `RandEMA` is `+0.0688%` (CI crosses 0).
+
+## Verification, Limitations & Status
+
+- **Quick Verification & Reproduction:** See [REPRODUCING.md](REPRODUCING.md) for Level 1 (self-contained CPU smoke & CUDA compile tests), Level 2 (JSON integrity checks), and Level 3 (full dataset/training reproduction).
+- **Limitations & Paper 2 Errata:** See [LIMITATIONS.md](LIMITATIONS.md) for scale/domain/speed boundaries, reconciliation notes between Paper 2 and raw JSON logs, and withheld artifacts.
+- **Manifest:** SHA-256 checksums of all released files in this directory are recorded in [MANIFEST.json](MANIFEST.json).
+
+## License
+
+- Source code and verification scripts in this repository are released under the **MIT License** ([LICENSE](../../LICENSE)).
+- Upstream datasets are **not** redistributed here and remain subject to their respective upstream licenses (`wikimedia/wikipedia` under CC-BY-SA-3.0 / GFDL; `Nan-Do/code-search-net-python` under Apache-2.0).
+
+## Citation
+
+Please see [CITATION.cff](../../CITATION.cff) at the repository root for structured citation metadata for both Zenodo preprints (Paper 1 and Paper 2).
+
+---
+
+## Japanese Summary / 日本語概要
+
+本ディレクトリは、未査読プレプリント論文 2 本目（Zenodo DOI: `10.5281/zenodo.25288871`、著者 `chitatap_lab`）に対応する公開コード・集計結果・検証テストをまとめたものです（552B MoE 推論最適化トラックとは別研究です）。
+
+- **仮説と突破点:** 自然言語の階層構造をルールなしで学習し、共有重みの再帰計算と組み合わせることで標準 Transformer を上回る効率を狙う仮説から出発しました。既存の動的再帰モデルが実走で崩れる主因（KV 履歴汚染 `J - F` が実走悪化 `M - I` の `77.3%–80.1%`、Exp. 073）を特定し、`R8-K2`（`4.51M` パラメータ、`ctx=512`）では下位 1 層を書き込み専用 KV として停止判断から分離（`|J - F| = |M - I| = |w_t| = 0.000`）、学習境界による粗い Loop 1（FFN `512`ch、行数 `92.55%` 削減）と語単位の Loop 2（FFN `2,048`ch）を `p_1`-free 協調停止器で制御します。
+- **主な実測:** 日本語 Wikipedia の `dev`（3 シード、Exp. 084）および 1 回限り評価の `sealed_test`（954 記事、`seed 67` のみ、Exp. 087）で、`R8-K2-Full` はパラメータ一致の 16 層 `T_std_eq`（8,192 歩、および `seed 67` のみで比較した `model_r8k2_084.py` の共通仮定に基づく学習 FLOPs 一致推計 9,734 歩）と自身の `Fmix`・`RandEMA` を上回りました。Tesla P40 上の単一会話推論（Exp. 085、`seed 67`）では Prefill `2.8195x`、自由生成 Decode `1.6871x`（4,000 語・512 語ごとリセットの各会話 1 秒窓 10 ms 刻み `p05` の 10 会話平均比で自由生成 `1.7625x`、教師強制 `1.9742x`）を記録しました。
+- **限界・訂正・次の一手:** 自由生成時の動的停止単体での高速化は未確立（`Dyn08B / Fixed2 = 1.0062x`）であり、Python コード（Exp. 086）では絶対 bpb で 16 層 `T_std_eq` に敗北（`-3.1250%` / `-12.6459%`）、4.51M 超へのスケールは未検証です。これらを受け、次は「プログラムの深い構文を扱う階層再帰構造」と「100M 級スケール検証」へ進みます。なお論文 2 本文中の「Japanese News」表記は日本語 Wikipedia（`wikimedia/wikipedia` `20231101.ja` shard 0）の誤記であり、冒頭および [LIMITATIONS.md](LIMITATIONS.md) に訂正を明記しています。

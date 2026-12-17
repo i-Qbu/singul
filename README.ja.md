@@ -1,15 +1,21 @@
 # Singul（日本語の概要）
 
-**状態: 開発中の独立研究（2026-12-14 更新）。完成した製品ではありません。**
+**状態: 開発中の独立研究（2026-12-16 更新）。完成した製品ではありません。**
 
-Singul は、552B パラメータの大規模 Mixture-of-Experts（MoE）言語モデルを、旧世代の機材（NVIDIA Tesla P40 ×2、Dual Xeon CPU＋448 GiB DDR4、1 GbE 経由の TCP 外部テーブルサーバ）で、**1 本の会話（バッチ 1・完全初見）** として高速かつ品質無劣化で動かす方法を調べる研究です。  
-全変更に `0 bit-diff` 回帰検査と静穏単独計測を課し、成功だけでなく **棄却・負の結果も隠さず公開** しています。
+Singul には **2 本の独立した研究トラック** があり、それぞれ **Zenodo 上の未査読プレプリント（not peer-reviewed）** に対応しています。
 
-英語版の全体サマリ: [README.md](README.md) / 研究ノート一覧: [docs/research/README.md](docs/research/README.md)
+- **トラック 1 — 凍結 552B MoE 単一会話推論（論文 1）:** 未改変の 552B パラメータ MoE 重みを、旧世代機材（NVIDIA Tesla P40 ×2、Dual Xeon CPU＋448 GiB DDR4、1 GbE TCP 外部テーブルサーバ）で 1 本の会話（バッチ 1・完全初見）として高速・品質無劣化で動かす研究。  
+  - プレプリント（Zenodo・未査読）: [https://doi.org/10.5281/zenodo.25216582](https://doi.org/10.5281/zenodo.25216582)  
+  - 研究ノート・パッチ・道具: [docs/research/](docs/research/) / [patches/](patches/) / [tools/](tools/)
+- **トラック 2 — R8-K2 記憶保存型の階層再帰モデル（論文 2・4.51M）:** 書き込み境界と読み出し深さを分離し、適応深さ再帰モデルにおける KV 履歴汚染（`J - F`）を構造的にゼロ化する研究（`4.51M` パラメータ、`ctx = 512`、Tesla P40）。  
+  - プレプリント（Zenodo・未査読）: [https://doi.org/10.5281/zenodo.25288871](https://doi.org/10.5281/zenodo.25288871) *（出典表記の訂正: 論文 2 本文中の「Japanese News」「JA News」は日本語 Wikipedia `wikimedia/wikipedia` `20231101.ja` shard 0 の誤記であり、実験数値の変更はありません。詳細は [research/r8-k2/LIMITATIONS.md](research/r8-k2/LIMITATIONS.md) を参照。）*  
+  - コード・集計ログ・検証テスト: [research/r8-k2/](research/r8-k2/)（[README](research/r8-k2/README.md) / [REPRODUCING](research/r8-k2/REPRODUCING.md) / [LIMITATIONS](research/r8-k2/LIMITATIONS.md)）
 
-## 最新の実測マイルストーン（2026-12-08 〜 2026-12-14）
+両論文の引用情報は [CITATION.cff](CITATION.cff) に記載しています。英語版の全体サマリ: [README.md](README.md) / トラック 1 研究ノート一覧: [docs/research/README.md](docs/research/README.md)
 
-直近の計測はすべて **未改変の公式 552B MoE 重み**（温度 0・静穏単独・基準バイナリとの `0 bit-diff` 検査通過）で行っています（モデル重み自体は本リポジトリに含みません）。
+## トラック 1（552B MoE 推論）最新の実測マイルストーン（2026-12-08 〜 2026-12-14）
+
+表には実重み・仮重み・近似試験を含みます。条件と一致判定は各行の記録を参照してください（モデル重み自体は本リポジトリに含みません）。トラック 2（R8-K2・4.51M）の結果は [research/r8-k2/README.md](research/r8-k2/README.md) を参照してください。
 
 | 日付 | 分野 | 主な実測結果 | 詳細ノート |
 |---|---|---|---|

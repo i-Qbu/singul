@@ -1,14 +1,21 @@
 # Singul
 
-**Status: active independent research in progress (updated 2026-12-14). Nothing here is a finished product.**
+**Status: active independent research in progress (updated 2026-12-16). Nothing here is a finished product.**
 
-Singul studies how to run a 552B-parameter sparse Mixture-of-Experts (MoE) language model for a *single conversation* on older hardware (two tesla P40 GPUs, dual-socket xeon CPUs with 448 GiB DDR4, and TCP external-table serving over 1 GbE). We measure per-token latency and memory bandwidth directly on real hardware, enforce `0 bit-diff` regression gates, and publish both positive and negative results transparently.
+Singul hosts **two distinct independent research tracks**, each accompanied by an **unrefereed preprint on Zenodo (not peer-reviewed)**:
 
-Japanese summary: [README.ja.md](README.ja.md)
+- **Track 1 — Frozen 552B Sparse MoE Batch-1 Serving (Paper 1):** Running unmodified 552B-parameter MoE weights for a single conversation on older hardware (two Tesla P40 GPUs, dual-socket Xeon CPUs with 448 GiB DDR4, and 1 GbE TCP external-table serving).  
+  - Preprint (Zenodo, not peer-reviewed): [https://doi.org/10.5281/zenodo.25216582](https://doi.org/10.5281/zenodo.25216582)  
+  - Research notes, patches & tools: [docs/research/](docs/research/), [patches/](patches/), [tools/](tools/)
+- **Track 2 — R8-K2 Memory-Preserving Hierarchical Recursion (Paper 2, 4.51M):** Decoupling write boundaries from read depth to eliminate KV-history corruption in adaptive-depth recursive language models (`4.51M` params, `ctx = 512`, Tesla P40).  
+  - Preprint (Zenodo, not peer-reviewed): [https://doi.org/10.5281/zenodo.25288871](https://doi.org/10.5281/zenodo.25288871) *(Dataset-label correction: "Japanese News" / "JA News" in Paper 2 refers to Japanese Wikipedia `wikimedia/wikipedia` `20231101.ja` shard 0; no experimental numbers are altered—see [research/r8-k2/LIMITATIONS.md](research/r8-k2/LIMITATIONS.md).)*  
+  - Code, aggregated logs & verification tests: [research/r8-k2/](research/r8-k2/) ([README](research/r8-k2/README.md), [REPRODUCING](research/r8-k2/REPRODUCING.md), [LIMITATIONS](research/r8-k2/LIMITATIONS.md))
 
-## Latest measured milestones (2026-12-08 to 2026-12-14)
+Citation metadata for both preprints is in [CITATION.cff](CITATION.cff). Japanese summary: [README.ja.md](README.ja.md)
 
-All recent measurements use **unmodified official 552B MoE weights** (temperature 0, quiet solo runs, `0 bit-diff` baseline checks). Weights are **not** distributed here.
+## Track 1: Frozen 552B MoE Inference — Latest measured milestones (2026-12-08 to 2026-12-14)
+
+The table below includes official-weight runs, synthetic-weight tests, and approximation experiments; refer to each row's linked note for exact conditions and parity status. Weights are **not** distributed here. For Track 2 (R8-K2, 4.51M) results, see [research/r8-k2/README.md](research/r8-k2/README.md).
 
 | Date | Area | Key measured result | Report |
 |---|---|---|---|
