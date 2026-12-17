@@ -1,0 +1,140 @@
+{
+  "en_wiki": {
+    "domain": "en_wiki",
+    "source": "wikimedia/wikipedia (20231101.en/train-00000-of-00041.parquet)",
+    "license": "CC-BY-SA-3.0 / GFDL",
+    "split_unit": "article + near-duplicate cluster (prefix96+suffix96)",
+    "raw_scanned": 120190,
+    "after_exact_dedup": 120005,
+    "after_near_dedup": 120000,
+    "vocab_size": 4096,
+    "bos_id": 0,
+    "bpe_fit_anchors": 309,
+    "bpe_fit_iterations": 4,
+    "splits": {
+      "dev": {
+        "articles": 162,
+        "tokens": 262488,
+        "requested_tokens": 262144,
+        "bytes": 786203,
+        "char39_drop": 0,
+        "word13_drop": 0,
+        "token13_drop": 0,
+        "roundtrip_ok": 162,
+        "roundtrip_pct": 100.0
+      },
+      "train_sel": {
+        "articles": 725,
+        "tokens": 1050547,
+        "requested_tokens": 1048576,
+        "bytes": 3238578,
+        "char39_drop": 65,
+        "word13_drop": 0,
+        "token13_drop": 57,
+        "roundtrip_ok": 725,
+        "roundtrip_pct": 100.0
+      },
+      "train_main": {
+        "articles": 12763,
+        "tokens": 16778381,
+        "requested_tokens": 16777216,
+        "bytes": 51794817,
+        "char39_drop": 4200,
+        "word13_drop": 0,
+        "token13_drop": 2453,
+        "roundtrip_ok": 12763,
+        "roundtrip_pct": 100.0
+      }
+    },
+    "pairs_13gram": {
+      "dev / train_sel": {
+        "char39": 0,
+        "word13": 0,
+        "token13": 0
+      },
+      "dev / train_main": {
+        "char39": 0,
+        "word13": 0,
+        "token13": 0
+      },
+      "train_sel / train_main": {
+        "char39": 0,
+        "word13": 0,
+        "token13": 0
+      }
+    },
+    "ngram_note": "ASCII English/Python 13-char(nospace) collides on >95% of unrelated docs ('intheunitedst', 'def__init__(s'); enforced exact 0/0/0 on 13-word + 13-token + 39-char (=JA 13-char UTF-8 byte equivalent).",
+    "byte_roundtrip_all_splits_pct": 100.0,
+    "build_elapsed_s": 225.59
+  },
+  "py_code": {
+    "domain": "py_code",
+    "source": "Nan-Do/code-search-net-python (train-00000-of-00004.parquet)",
+    "license": "Apache-2.0",
+    "split_unit": "repository-level disjoint split + exact & near-duplicate cluster dedup",
+    "raw_scanned": 113811,
+    "after_exact_dedup": 113808,
+    "after_near_dedup": 113625,
+    "distinct_repos": 2756,
+    "vocab_size": 4096,
+    "bos_id": 0,
+    "bpe_fit_anchors": 1793,
+    "bpe_fit_iterations": 3,
+    "splits": {
+      "dev": {
+        "articles": 1017,
+        "tokens": 262146,
+        "requested_tokens": 262144,
+        "bytes": 919742,
+        "char39_drop": 0,
+        "word13_drop": 0,
+        "token13_drop": 0,
+        "roundtrip_ok": 1017,
+        "roundtrip_pct": 100.0
+      },
+      "train_sel": {
+        "articles": 3058,
+        "tokens": 1049340,
+        "requested_tokens": 1048576,
+        "bytes": 3280174,
+        "char39_drop": 41,
+        "word13_drop": 1,
+        "token13_drop": 62,
+        "roundtrip_ok": 3058,
+        "roundtrip_pct": 100.0
+      },
+      "train_main": {
+        "articles": 49906,
+        "tokens": 16777234,
+        "requested_tokens": 16777216,
+        "bytes": 55286407,
+        "char39_drop": 1289,
+        "word13_drop": 3,
+        "token13_drop": 2752,
+        "roundtrip_ok": 49906,
+        "roundtrip_pct": 100.0
+      }
+    },
+    "pairs_13gram": {
+      "dev / train_sel": {
+        "char39": 0,
+        "word13": 0,
+        "token13": 0
+      },
+      "dev / train_main": {
+        "char39": 0,
+        "word13": 0,
+        "token13": 0
+      },
+      "train_sel / train_main": {
+        "char39": 0,
+        "word13": 0,
+        "token13": 0
+      }
+    },
+    "ngram_note": "ASCII English/Python 13-char(nospace) collides on >95% of unrelated docs ('intheunitedst', 'def__init__(s'); enforced exact 0/0/0 on 13-word + 13-token + 39-char (=JA 13-char UTF-8 byte equivalent).",
+    "byte_roundtrip_all_splits_pct": 100.0,
+    "build_elapsed_s": 143.52
+  },
+  "total_elapsed_s": 145.76
+}

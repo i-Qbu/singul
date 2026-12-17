@@ -1,0 +1,68 @@
+{
+  "wall_time_s": 2297.7521283626556,
+  "r3_ref": 11131195.03527832,
+  "train_flops_info": {
+    "mean_n_train": 256.5,
+    "mean_p": 15.0,
+    "mean_s": 25.0,
+    "r8k2_fwd_flops_per_pos_s1": 13480576.0,
+    "r8k2_fwd_flops_per_pos_s2": 13514176.0,
+    "tstd_fwd_flops_per_pos": 11358720.0,
+    "r8k2_train_flops_total": 1358690355511296.0,
+    "tstd_train_flops_8192": 1143406193541120.0,
+    "tstd_ratio_vs_r8k2_at_8192": 0.8415502390983255,
+    "r8k2_ratio_vs_tstd_at_8192": 1.1882831868379535,
+    "tstd_match_train_flops_steps": 9734,
+    "tstd_train_flops_match": 1358632310538240.0,
+    "tstd_match_ratio_vs_r8k2": 0.9999572787332887
+  },
+  "gpu0_stream": [
+    {
+      "job": "r8k2_full_seed67",
+      "gpu": "0",
+      "elapsed_s": 429.01608204841614
+    },
+    {
+      "job": "tstd_eq_seed68",
+      "gpu": "0",
+      "elapsed_s": 567.5111846923828
+    },
+    {
+      "job": "r8k2_full_seed69",
+      "gpu": "0",
+      "elapsed_s": 430.67376494407654
+    },
+    {
+      "job": "r8k2_randema_seed67",
+      "gpu": "0",
+      "elapsed_s": 435.1285743713379
+    },
+    {
+      "job": "r8k2_randema_seed69",
+      "gpu": "0",
+      "elapsed_s": 435.3738536834717
+    }
+  ],
+  "gpu1_stream": [
+    {
+      "job": "tstd_eq_seed67",
+      "gpu": "1",
+      "elapsed_s": 673.881765127182
+    },
+    {
+      "job": "r8k2_full_seed68",
+      "gpu": "1",
+      "elapsed_s": 432.69377970695496
+    },
+    {
+      "job": "r8k2_randema_seed68",
+      "gpu": "1",
+      "elapsed_s": 437.594030380249
+    },
+    {
+      "job": "tstd_eq_seed69",
+      "gpu": "1",
+      "elapsed_s": 566.8803713321686
+    }
+  ]
+}

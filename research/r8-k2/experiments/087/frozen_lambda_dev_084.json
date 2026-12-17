@@ -1,0 +1,229 @@
+{
+  "date": "2026-12-16",
+  "source_experiment": "v3_p40_r8_k2_3seed_084",
+  "seed": 67,
+  "calibration_split": "dev",
+  "n_dev_articles": 320,
+  "n_dev_tokens": 262299,
+  "n_dev_bytes": 881370,
+  "B_total_dev_flops": 2920846123008.0,
+  "calibration_rule": "gates.choose(g_dev, c_sel, frac * B_total_dev, equalize=False) on full dev (320 articles); frozen BEFORE touching sealed_test.",
+  "models": {
+    "full": {
+      "dev_F1_bpb": 1.9310462053306012,
+      "dev_F2_bpb": 1.849598651537342,
+      "selectors": {
+        "coop_direct": {
+          "0.8B": {
+            "lambda_frozen": 3.990636983092445e-08,
+            "dev_actual_flops_ratio_B": 0.7999988672657645,
+            "dev_exit_fracs": [
+              0.4651218647421454,
+              0.5348781352578545
+            ],
+            "dev_5fold_prices_ref": [
+              4.027623334562431e-08,
+              3.95569910730161e-08,
+              3.930868742436864e-08,
+              4.032019896199486e-08,
+              4.014530189438458e-08
+            ],
+            "dev_5fold_price_mean_ref": 3.9921482539877696e-08
+          },
+          "1.0B": {
+            "lambda_frozen": 0.0,
+            "dev_actual_flops_ratio_B": 0.8933072986922473,
+            "dev_exit_fracs": [
+              0.2654832843434401,
+              0.7345167156565598
+            ],
+            "dev_5fold_prices_ref": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "dev_5fold_price_mean_ref": 0.0
+          }
+        },
+        "coop_cal": {
+          "0.8B": {
+            "lambda_frozen": 4.473386436292566e-08,
+            "dev_actual_flops_ratio_B": 0.799999987028964,
+            "dev_exit_fracs": [
+              0.46484736884242794,
+              0.5351526311575721
+            ],
+            "dev_5fold_prices_ref": [
+              4.500463387031361e-08,
+              4.4427580046963574e-08,
+              4.423049611909179e-08,
+              4.505144174712873e-08,
+              4.4879399361088775e-08
+            ],
+            "dev_5fold_price_mean_ref": 4.4718710228917296e-08
+          },
+          "1.0B": {
+            "lambda_frozen": 0.0,
+            "dev_actual_flops_ratio_B": 0.9705892977725467,
+            "dev_exit_fracs": [
+              0.10016431629552533,
+              0.8998356837044746
+            ],
+            "dev_5fold_prices_ref": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "dev_5fold_price_mean_ref": 0.0
+          }
+        },
+        "H0_nop1_hier": {
+          "0.8B": {
+            "lambda_frozen": 2.6603334477147752e-08,
+            "dev_actual_flops_ratio_B": 0.7999986417530288,
+            "dev_exit_fracs": [
+              0.46499605412144157,
+              0.5350039458785585
+            ],
+            "dev_5fold_prices_ref": [
+              2.6609149616652196e-08,
+              2.6460046493031404e-08,
+              2.646758563659833e-08,
+              2.6424340915392385e-08,
+              2.709577962044503e-08
+            ],
+            "dev_5fold_price_mean_ref": 2.661138045642387e-08
+          },
+          "1.0B": {
+            "lambda_frozen": 0.0,
+            "dev_actual_flops_ratio_B": 0.9495723019765542,
+            "dev_exit_fracs": [
+              0.14530364202684723,
+              0.8546963579731528
+            ],
+            "dev_5fold_prices_ref": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "dev_5fold_price_mean_ref": 0.0
+          }
+        }
+      }
+    },
+    "randema": {
+      "dev_F1_bpb": 1.9465329000577813,
+      "dev_F2_bpb": 1.854056227807534,
+      "selectors": {
+        "coop_direct": {
+          "0.8B": {
+            "lambda_frozen": 5.368263312412549e-08,
+            "dev_actual_flops_ratio_B": 0.7999992299497114,
+            "dev_exit_fracs": [
+              0.4658729160233169,
+              0.5341270839766831
+            ],
+            "dev_5fold_prices_ref": [
+              5.350372518987626e-08,
+              5.3613061014740545e-08,
+              5.326464930537906e-08,
+              5.431239934299184e-08,
+              5.3763617141984604e-08
+            ],
+            "dev_5fold_price_mean_ref": 5.3691490398994464e-08
+          },
+          "1.0B": {
+            "lambda_frozen": 0.0,
+            "dev_actual_flops_ratio_B": 0.9100679172480732,
+            "dev_exit_fracs": [
+              0.23060324286405973,
+              0.7693967571359402
+            ],
+            "dev_5fold_prices_ref": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "dev_5fold_price_mean_ref": 0.0
+          }
+        },
+        "coop_cal": {
+          "0.8B": {
+            "lambda_frozen": 5.524194168702134e-08,
+            "dev_actual_flops_ratio_B": 0.7999986977641957,
+            "dev_exit_fracs": [
+              0.4656251072249608,
+              0.5343748927750391
+            ],
+            "dev_5fold_prices_ref": [
+              5.509213236769378e-08,
+              5.515606296016646e-08,
+              5.491799739820761e-08,
+              5.569214534548816e-08,
+              5.5317121842653026e-08
+            ],
+            "dev_5fold_price_mean_ref": 5.5235091982841807e-08
+          },
+          "1.0B": {
+            "lambda_frozen": 0.0,
+            "dev_actual_flops_ratio_B": 0.9707037585068409,
+            "dev_exit_fracs": [
+              0.10073999519632175,
+              0.8992600048036783
+            ],
+            "dev_5fold_prices_ref": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "dev_5fold_price_mean_ref": 0.0
+          }
+        },
+        "H0_nop1_hier": {
+          "0.8B": {
+            "lambda_frozen": 3.424929634890761e-08,
+            "dev_actual_flops_ratio_B": 0.7999991327504794,
+            "dev_exit_fracs": [
+              0.4655641081361347,
+              0.5344358918638653
+            ],
+            "dev_5fold_prices_ref": [
+              3.413850751123483e-08,
+              3.4137851900342024e-08,
+              3.432300585219069e-08,
+              3.4137851900342024e-08,
+              3.432300585219069e-08
+            ],
+            "dev_5fold_price_mean_ref": 3.421204460326005e-08
+          },
+          "1.0B": {
+            "lambda_frozen": 0.0,
+            "dev_actual_flops_ratio_B": 0.9593427402119687,
+            "dev_exit_fracs": [
+              0.12476982375075772,
+              0.8752301762492423
+            ],
+            "dev_5fold_prices_ref": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "dev_5fold_price_mean_ref": 0.0
+          }
+        }
+      }
+    }
+  }
+}
