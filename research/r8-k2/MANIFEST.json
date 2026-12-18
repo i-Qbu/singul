@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
   "release_id": "r8-k2-public",
-  "file_count": 123,
+  "file_count": 128,
   "files": [
     {
       "path": "LIMITATIONS.md",
       "role": "documentation_limitations",
-      "sha256": "18eb40bf5ac489e100fa860b098ae71bf2c01acaed5ec9f5499f14e9d8d41190",
+      "sha256": "28b19c5adbf1aff09e362285aa9926f844e8a4f15e9fe95785f989c62e03702f",
       "source_logical_id": "public-release/LIMITATIONS.md",
-      "source_sha256": "18eb40bf5ac489e100fa860b098ae71bf2c01acaed5ec9f5499f14e9d8d41190"
+      "source_sha256": "28b19c5adbf1aff09e362285aa9926f844e8a4f15e9fe95785f989c62e03702f"
     },
     {
       "path": "README.md",
       "role": "documentation_readme",
-      "sha256": "1789c188f6463dbca88ef4e4701eedb135e5c2fc2f8b4bcbf46940d0a2c82228",
+      "sha256": "fefa2cc5898ad63240c87d8a669c9eda5ebf03dce8a92f68f3de71e11d15ee15",
       "source_logical_id": "public-release/README.md",
-      "source_sha256": "cfa19c4d1fe485b18165af2f70c6ddc6570b7d7c36e905b8db1e31ef235f4065"
+      "source_sha256": "fefa2cc5898ad63240c87d8a669c9eda5ebf03dce8a92f68f3de71e11d15ee15"
     },
     {
       "path": "REPRODUCING.md",
@@ -842,6 +842,41 @@
       "sha256": "a4e1e4eea73db45320e72f470042c8eeaf24fb5dbef80101ae7284a921c31447",
       "source_logical_id": "v6-idea18-1214/v3_p40_sealed_test_087/summary.json",
       "source_sha256": "a4e1e4eea73db45320e72f470042c8eeaf24fb5dbef80101ae7284a921c31447"
+    },
+    {
+      "path": "results/summary_090a_init_audit.json",
+      "role": "experiment_summary",
+      "sha256": "90736ff239d8f37734107ed0a62f051a0eb9fd3ff270f623b4e85fec54482e0b",
+      "source_logical_id": "v6-idea18-1214/v3_diag_090_init_audit/summary.json",
+      "source_sha256": "90736ff239d8f37734107ed0a62f051a0eb9fd3ff270f623b4e85fec54482e0b"
+    },
+    {
+      "path": "results/summary_090b_parent_bias.json",
+      "role": "experiment_summary",
+      "sha256": "1dce786f8620e5657bfcec55654a17d5602942a45e5de2625b1a7eacef6428be",
+      "source_logical_id": "v6-idea18-1214/v3_diag_090_parent_bias_b/summary.json",
+      "source_sha256": "1dce786f8620e5657bfcec55654a17d5602942a45e5de2625b1a7eacef6428be"
+    },
+    {
+      "path": "results/summary_090c_freegen_diag.json",
+      "role": "experiment_summary",
+      "sha256": "0c8336cdac4f0a2a280adb337582c9c94c5db7fec7e95d95266bfbadeabf6513",
+      "source_logical_id": "v6-idea18-1214/v3_diag_090_freegen_f/summary.json",
+      "source_sha256": "0c8336cdac4f0a2a280adb337582c9c94c5db7fec7e95d95266bfbadeabf6513"
+    },
+    {
+      "path": "results/summary_091_3domain_3seed.json",
+      "role": "experiment_summary",
+      "sha256": "f23a72d6af3ccefc46c69df481cd7961d95e5cdfe308da56522f0f0c08867fe0",
+      "source_logical_id": "v6-idea18-1214/v3_p40_refractloop_3domain_3seed_091/summary.json",
+      "source_sha256": "f23a72d6af3ccefc46c69df481cd7961d95e5cdfe308da56522f0f0c08867fe0"
+    },
+    {
+      "path": "results/summary_092_py_shuffled_diag.json",
+      "role": "experiment_summary",
+      "sha256": "d6aaef9f9b744de9d8bab50e2fc34c702f1d14c351ef3f87296744110331c8df",
+      "source_logical_id": "v6-idea18-1214/v3_p40_py_shuffled_3seed_and_diag_092/summary.json",
+      "source_sha256": "d6aaef9f9b744de9d8bab50e2fc34c702f1d14c351ef3f87296744110331c8df"
     },
     {
       "path": "tests/test_cuda_compile.sh",

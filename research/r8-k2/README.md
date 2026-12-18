@@ -1,4 +1,6 @@
-# R8-K2: Memory-Preserving Hierarchical Recursion for Language Modeling
+# RefractLoop (formerly R8-K2): Memory-Preserving Hierarchical Recursion for Language Modeling
+
+> **Architecture naming note:** Starting with the v2 follow-up replications (`Exp. 090A/B/C`, `091`, `092`), the architecture introduced as `R8-K2` in the v1 Zenodo preprint (`10.5281/zenodo.25288871`) is named **`RefractLoop`** (formerly `R8-K2`). All v1 identifiers, file paths, and experiment logs (`068`–`087`) are preserved verbatim for provenance.
 
 > **Correction to the dataset description and Table 3 (Paper 2, DOI: `10.5281/zenodo.25288871`).** "Japanese News" and "JA News" in Paper 2 (`paper2_r8k2_public.tex`, lines 215 and 300) refer to Japanese Wikipedia (`wikimedia/wikipedia`, `20231101.ja`, shard 0, top 45,000 candidate articles; splits: 11,396 `train_main`, 918 `train_sel`, 320 `dev`, 954 `sealed_test`). The reported results use this Wikipedia split. This notice corrects the dataset labels only; no experimental numbers are altered.
 
@@ -64,6 +66,11 @@
 | `085` | C++20/CUDA Cooperative Launch single-conversation speed & numerical parity on Tesla P40 | [experiments/085/](experiments/085/) | [summary_085.json](results/summary_085.json) |
 | `086` | Cross-domain replication & applicability boundaries (`en_wiki`, `py_code`, seed 67) | [experiments/086/](experiments/086/) | [summary_086.json](results/summary_086.json) |
 | `087` | One-shot Japanese `sealed_test` (954 articles, seed 67, dev-frozen `lambda`, zero recalibration) | [experiments/087/](experiments/087/) | [summary_087.json](results/summary_087.json) |
+| `090A` | v2 init-audit: root-cause diagnosis of Exp. 084 `seed 67` divergence (PyTorch global CPU RNG race) | — (v2 follow-up summary) | [summary_090a_init_audit.json](results/summary_090a_init_audit.json) |
+| `090B` | v2 causal intervention on parent-bias $\lambda b_j$ across JA/EN/PY (`Q5` vs `Q1` rescue) | — (v2 follow-up summary) | [summary_090b_parent_bias.json](results/summary_090b_parent_bias.json) |
+| `090C` | v2 free-generation halting diagnosis (`5.78%` vs. `42.93%` teacher-forced; 0/40,000 parity mismatch) | — (v2 follow-up summary) | [summary_090c_freegen_diag.json](results/summary_090c_freegen_diag.json) |
+| `091` | v2 clean serial-init 3-domain 3-seed replication (`ja_wiki`, `en_wiki`, unshuffled `py_code`) | — (v2 follow-up summary) | [summary_091_3domain_3seed.json](results/summary_091_3domain_3seed.json) |
+| `092` | v2 shuffled `py_code` 3-seed clean re-measurement & Python failure-mode decomposition | — (v2 follow-up summary) | [summary_092_py_shuffled_diag.json](results/summary_092_py_shuffled_diag.json) |
 
 ## Key Measured Results
 
@@ -71,7 +78,7 @@ All numbers below are from the aggregated experiment logs in [results/](results/
 
 ### 1. Japanese `dev` (Exp. 084, 3-seed 67/68/69, 320 articles)
 
-- **`R8-K2-Full` Fixed-2** (`1.846915 bpb`, eff. `1.0142B`) vs. **`T_std_eq` 8,192 steps** (`1.922000 bpb`, `0.9975B`): **`+3.9066%`** `[+3.7010, +4.1201]` (step-matched; note that seed 67's 8,192 checkpoint is a `w_mid` extract from a 9,734-step cosine LR run—see [LIMITATIONS.md](LIMITATIONS.md)).
+- **`R8-K2-Full` Fixed-2** (`1.846915 bpb`, eff. `1.0142B`) vs. **`T_std_eq` 8,192 steps** (`1.922000 bpb`, `0.9975B`): **`+3.9066%`** `[+3.7010, +4.1201]` (step-matched; note that Exp. 084's 2-thread concurrent launch caused a PyTorch global CPU RNG race at initialization—diagnosed in Exp. 090A and cleanly replicated with serial initialization in Exp. 091; see [LIMITATIONS.md](LIMITATIONS.md)).
 - **`R8-K2-Full` Fixed-2** (`1.849599 bpb`, seed 67) vs. **`T_std_eq_match` 9,734 steps** (`1.869543 bpb`, seed 67, train-FLOPs-matched `1.359 PFLOPs` estimated under shared assumptions in [model_r8k2_084.py](experiments/084/model_r8k2_084.py)): **`+1.0668%`** `[+0.8040, +1.3467]`.
 - **`R8-K2-Full` Dynamic `0.8B` `coop_direct`** (`1.857429 bpb`, eff. `0.7999B`):
   - vs. own `Fmix` (`1.884568 bpb`): **`+1.4401%`** `[+1.3545, +1.5322]`
@@ -102,6 +109,21 @@ C++20/CUDA Cooperative Launch, ABBA/BAAB wall-clock comparison against `T_std_eq
 - **English Wikipedia (`en_wiki`, CC-BY-SA-3.0/GFDL):** Dynamic `0.8B` vs. `Fmix` **`+1.7612%`**, Fixed-2 vs. `RandEMA` **`+1.2070%`**, Fixed-2 vs. `T_std_eq` 8,192 **`+4.0270%`**, Fixed-2 vs. `T_std_eq_match` 9,734 **`-0.3340%`** `[-0.9463, +0.2461]` (95% CI crosses 0).
 - **Python Code (`py_code`, `Nan-Do/code-search-net-python`, Apache-2.0):** Dynamic `0.8B` vs. `Fmix` **`+2.1862%`** and Loop-1 row reduction `91.93%`, **but Fixed-2 loses in absolute bpb to 16-layer `T_std_eq` (`-3.1250%` at 8,192 steps; `-12.6459%` at 9,734 steps)** and Fixed-2 vs. `RandEMA` is `+0.0688%` (CI crosses 0).
 
+### 5. v2 Follow-Up Replications & Causal Diagnostics (`RefractLoop`, Exps. 090A/B/C, 091, 092)
+
+Following the v1 preprint (`068`–`087`), we ran five targeted v2 diagnostic and clean-replication studies (aggregated JSONs in [results/](results/)):
+
+- **Exp. 090A — Initialization Audit ([summary_090a_init_audit.json](results/summary_090a_init_audit.json)):** Resolved the Exp. 083 vs. Exp. 084 `seed 67` `T_std_eq` discrepancy. Both training scripts use constant `lr = 3e-4` (no cosine decay); the true cause was a **PyTorch global CPU RNG race** triggered by launching two worker threads concurrently in `train_3seed_084.py` (`0/5` exact matches under 2-thread launch vs. **`5/5` bit-exact match** at step-0 `12.001041 bits` under serial initialization).
+- **Exp. 091 — Clean Serial-Init 3-Domain 3-Seed Replication with Per-Domain FLOPs Matching ([summary_091_3domain_3seed.json](results/summary_091_3domain_3seed.json)):**
+  - **`ja_wiki` (`match_steps = 9,894`, 3-seed):** `RefractLoop-Full` Fixed-2 (`1.8464 bpb`) vs. `T_std_eq` 8,192 **`+3.52%`**, vs. `T_std_eq_match` 9,894 **`+0.43%` `[+0.21, +0.64]`**; Dynamic `0.8B` vs. own `Fmix` **`+1.47%`**.
+  - **`en_wiki` (`match_steps = 9,913`, 3-seed):** `RefractLoop-Full` Fixed-2 (`2.1291 bpb`) vs. `T_std_eq` 8,192 **`+4.37%`**, vs. `T_std_eq_match` 9,913 **`+0.27%` `[-0.29, +0.84]`**; Dynamic `0.8B` vs. own `Fmix` **`+1.87%`**, Fixed-2 vs. `RandEMA` **`+1.15%`**.
+  - *(Note: unshuffled `py_code` in Exp. 091 exhibited a tail low-entropy corpus artifact near step `10,335`, resolved by document shuffling in Exp. 092.)*
+- **Exp. 092 — Document-Shuffled `py_code` 3-Seed Clean Re-Measurement & Failure-Mode Decomposition ([summary_092_py_shuffled_diag.json](results/summary_092_py_shuffled_diag.json)):**
+  - **3-seed `dev` (`match_steps = 10,335`):** `RefractLoop-Full` Fixed-2 (`1.2928 bpb`) vs. `T_std_eq` 8,192 (`1.1317 bpb`, **`-14.24%`**) and vs. `T_std_eq_match` 10,335 (`1.0907 bpb`, **`-18.53%`**). Within the hierarchy, `Full` Fixed-2 beats `RandEMA` by **`+2.34%`** (`3/3` seeds) and Dynamic `0.8B` beats `Fmix` by **`+2.61%`** (`3/3` seeds).
+  - **Failure-mode decomposition (`Full F2` vs. `T_std_eq_match`, `seed 67`, $\Delta\text{bpb} = +0.2082$):** Re-appearing identifiers (`13.62%` of tokens) account for **`34.30%`** of the total gap (`+0.445 / +0.567 / +0.553 bpb` at near / mid / far distance); lines with `indent >= 2` account for **`82.18%`** of the gap; increasing bracket depth `0 -> 3+` more than doubles the gap (`+0.177 -> +0.366 bpb`).
+- **Exp. 090B — Causal Intervention on Parent Bias $\lambda b_j$ ([summary_090b_parent_bias.json](results/summary_090b_parent_bias.json)):** Weakening parent bias monotonically degrades all three domains ($\lambda = 0$: JA **`-0.440%`**, EN **`-0.993%`**, PY **`-1.458%`**). Adaptive weakening on high-distance ($D_t$) tokens underperforms random weakening on all three domains, with `Q5` degradation **`6.0x–11.7x`** larger than `Q1`, establishing that parent attention weights actively rescue fine-scale attention.
+- **Exp. 090C — Free-Generation Halting Diagnosis ([summary_090c_freegen_diag.json](results/summary_090c_freegen_diag.json)):** Replaying generated tokens yields **`0 / 40,000`** mismatches (`max diff 0.000e+00`) between C++ inference and reference execution. The Exp. 085 drop from `42.93%` (teacher-forced) to `5.78%` (free generation) is 100% attributable to `4.51M` greedy 8-gram repetition collapse (`97.34%`); non-repetitive steps in continuous single-article context (`256 + 128`, no reset) retain **`39.18%`** Loop-1 halting.
+
 ## Verification, Limitations & Status
 
 - **Quick Verification & Reproduction:** See [REPRODUCING.md](REPRODUCING.md) for Level 1 (self-contained CPU smoke & CUDA compile tests), Level 2 (JSON integrity checks), and Level 3 (full dataset/training reproduction).
@@ -125,4 +147,5 @@ Please see [CITATION.cff](../../CITATION.cff) at the repository root for structu
 
 - **仮説と突破点:** 自然言語の階層構造をルールなしで学習し、共有重みの再帰計算と組み合わせることで標準 Transformer を上回る効率を狙う仮説から出発しました。既存の動的再帰モデルが実走で崩れる主因（KV 履歴汚染 `J - F` が実走悪化 `M - I` の `77.3%–80.1%`、Exp. 073）を特定し、`R8-K2`（`4.51M` パラメータ、`ctx=512`）では下位 1 層を書き込み専用 KV として停止判断から分離（`|J - F| = |M - I| = |w_t| = 0.000`）、学習境界による粗い Loop 1（FFN `512`ch、行数 `92.55%` 削減）と語単位の Loop 2（FFN `2,048`ch）を `p_1`-free 協調停止器で制御します。
 - **主な実測:** 日本語 Wikipedia の `dev`（3 シード、Exp. 084）および 1 回限り評価の `sealed_test`（954 記事、`seed 67` のみ、Exp. 087）で、`R8-K2-Full` はパラメータ一致の 16 層 `T_std_eq`（8,192 歩、および `seed 67` のみで比較した `model_r8k2_084.py` の共通仮定に基づく学習 FLOPs 一致推計 9,734 歩）と自身の `Fmix`・`RandEMA` を上回りました。Tesla P40 上の単一会話推論（Exp. 085、`seed 67`）では Prefill `2.8195x`、自由生成 Decode `1.6871x`（4,000 語・512 語ごとリセットの各会話 1 秒窓 10 ms 刻み `p05` の 10 会話平均比で自由生成 `1.7625x`、教師強制 `1.9742x`）を記録しました。
-- **限界・訂正・次の一手:** 自由生成時の動的停止単体での高速化は未確立（`Dyn08B / Fixed2 = 1.0062x`）であり、Python コード（Exp. 086）では絶対 bpb で 16 層 `T_std_eq` に敗北（`-3.1250%` / `-12.6459%`）、4.51M 超へのスケールは未検証です。これらを受け、次は「プログラムの深い構文を扱う階層再帰構造」と「100M 級スケール検証」へ進みます。なお論文 2 本文中の「Japanese News」表記は日本語 Wikipedia（`wikimedia/wikipedia` `20231101.ja` shard 0）の誤記であり、冒頭および [LIMITATIONS.md](LIMITATIONS.md) に訂正を明記しています。
+- **v2 追試と因果診断（`RefractLoop`、Exps. 090A/B/C, 091, 092）:** 公開後の v2 追試として、アーキテクチャ名を **`RefractLoop`**（旧 `R8-K2`）へ整理したうえで 5 本の検証を実施しました。Exp. 090A では Exp. 084 の `seed 67` 乖離の真因が 2 スレッド同時起動による PyTorch グローバル CPU RNG 競合であることを特定（直列 5/5 完全一致 `12.001041 bits`）。Exp. 091 では独立直列初期化・領域別 FLOPs 一致の 3 領域 3-seed 追試を実施し、`ja_wiki`（`Full F2 1.8464` vs `9894 +0.43% [+0.21, +0.64]`）・`en_wiki`（`2.1291` vs `9913 +0.27% [-0.29, +0.84]`）を確認。Exp. 092 では文書シャッフル済み `py_code` で 3-seed クリーン再計測（`Full F2 1.2928` vs `8192 -14.24%` / `10335 -18.53%`、一方 `RandEMA` には `+2.34%`・`Fmix` には `+2.61%` で 3/3 勝）と敗因分解（再出現識別子が総差の `34.30%`、`indent >= 2` が `82.18%`、括弧深度 `0 -> 3+` で `+0.177 -> +0.366 bpb`）を完了しました。さらに Exp. 090B で親加点 $\lambda b_j$ の因果介入（$\lambda=0$ で全 3 領域悪化、`Q5` 悪化が `Q1` の `6.0x–11.7x`）、Exp. 090C で Exp. 085 の自由生成停止率低下（`5.78%` vs 教師強制 `42.93%`）が実装バグではなく（再生一致 `0 / 40,000` 不一致）4.51M 貪欲復号の 8-gram 反復崩壊（`97.34%`）に起因し、非反復区間では `39.18%` の L1 停止が維持されることを確認しました。
+- **限界・訂正・次の一手:** 自由生成時の動的停止単体での高速化は未確立（`Dyn08B / Fixed2 = 1.0062x`）であり、Python コード（Exp. 086 / 092）では絶対 bpb で 16 層 `T_std_eq` に敗北、4.51M 超へのスケールは未検証です。これらを受け、次は「プログラムの深い構文を扱う階層再帰構造」と「100M 級スケール検証」へ進みます。なお論文 2 本文中の「Japanese News」表記は日本語 Wikipedia（`wikimedia/wikipedia` `20231101.ja` shard 0）の誤記であり、冒頭および [LIMITATIONS.md](LIMITATIONS.md) に訂正を明記しています。

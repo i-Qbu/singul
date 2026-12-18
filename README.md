@@ -1,13 +1,13 @@
 # Singul
 
-**Status: active independent research in progress (updated 2026-12-16). Nothing here is a finished product.**
+**Status: active independent research in progress (updated 2026-12-18). Nothing here is a finished product.**
 
 Singul hosts **two distinct independent research tracks**, each accompanied by an **unrefereed preprint on Zenodo (not peer-reviewed)**:
 
 - **Track 1 — Frozen 552B Sparse MoE Batch-1 Serving (Paper 1):** Running unmodified 552B-parameter MoE weights for a single conversation on older hardware (two Tesla P40 GPUs, dual-socket Xeon CPUs with 448 GiB DDR4, and 1 GbE TCP external-table serving).  
   - Preprint (Zenodo, not peer-reviewed): [https://doi.org/10.5281/zenodo.25216582](https://doi.org/10.5281/zenodo.25216582)  
   - Research notes, patches & tools: [docs/research/](docs/research/), [patches/](patches/), [tools/](tools/)
-- **Track 2 — R8-K2 Memory-Preserving Hierarchical Recursion (Paper 2, 4.51M):** Decoupling write boundaries from read depth to eliminate KV-history corruption in adaptive-depth recursive language models (`4.51M` params, `ctx = 512`, Tesla P40).  
+- **Track 2 — RefractLoop (formerly R8-K2) Memory-Preserving Hierarchical Recursion (Paper 2, 4.51M):** Decoupling write boundaries from read depth to eliminate KV-history corruption in adaptive-depth recursive language models (`4.51M` params, `ctx = 512`, Tesla P40). Clean v2 3-domain 3-seed replications and causal diagnostics (`Exps. 090A/B/C`, `091`, `092`) are now complete and archived alongside the v1 preprint artifacts.  
   - Preprint (Zenodo, not peer-reviewed): [https://doi.org/10.5281/zenodo.25288871](https://doi.org/10.5281/zenodo.25288871) *(Dataset-label correction: "Japanese News" / "JA News" in Paper 2 refers to Japanese Wikipedia `wikimedia/wikipedia` `20231101.ja` shard 0; no experimental numbers are altered—see [research/r8-k2/LIMITATIONS.md](research/r8-k2/LIMITATIONS.md).)*  
   - Code, aggregated logs & verification tests: [research/r8-k2/](research/r8-k2/) ([README](research/r8-k2/README.md), [REPRODUCING](research/r8-k2/REPRODUCING.md), [LIMITATIONS](research/r8-k2/LIMITATIONS.md))
 
@@ -15,7 +15,7 @@ Citation metadata for both preprints is in [CITATION.cff](CITATION.cff). Japanes
 
 ## Track 1: Frozen 552B MoE Inference — Latest measured milestones (2026-12-08 to 2026-12-14)
 
-The table below includes official-weight runs, synthetic-weight tests, and approximation experiments; refer to each row's linked note for exact conditions and parity status. Weights are **not** distributed here. For Track 2 (R8-K2, 4.51M) results, see [research/r8-k2/README.md](research/r8-k2/README.md).
+The table below includes official-weight runs, synthetic-weight tests, and approximation experiments; refer to each row's linked note for exact conditions and parity status. Weights are **not** distributed here. For Track 2 (RefractLoop, formerly R8-K2, 4.51M) results, see [research/r8-k2/README.md](research/r8-k2/README.md).
 
 | Date | Area | Key measured result | Report |
 |---|---|---|---|
