@@ -1,0 +1,56 @@
+{
+  "experiment": "v3_colab_refractloop_100m_094",
+  "date": "2026-12-18",
+  "status": "EXPLORATORY_APPENDIX",
+  "provenance": "Transcribed from execution screen output (exploratory appendix; raw binary logs/checkpoints not archived).",
+  "gpu": "NVIDIA A100-SXM4-40GB (40960 MiB, cc=8.0)",
+  "total_sec": 1589.2,
+  "sealed_test_touched": false,
+  "seed": 67,
+  "context_len": 1024,
+  "steps": 4096,
+  "exposed_tokens": 33554432,
+  "params": {
+    "refractloop_100m": 96698694,
+    "tstd_eq_100m": 96646528,
+    "ratio": 0.999461
+  },
+  "memsep_pre": {
+    "J_minus_F": 0.0,
+    "M_minus_I": 0.0,
+    "w_t": 0.0,
+    "pass": true
+  },
+  "memsep_post": {
+    "J_minus_F": 0.0,
+    "M_minus_I": 0.0,
+    "w_t": 0.0,
+    "pass": true
+  },
+  "memsep_scope_note": "Supports loss consistency on fixed sequences only; does not extend to free generation or multi-seed speed.",
+  "tstd_eq_100m_bpb": 1.922818,
+  "refractloop_100m_fixed1_bpb": 1.856891,
+  "refractloop_100m_fixed2_bpb": 1.823756,
+  "fixed2_vs_tstd_pct": 5.1519,
+  "fixed2_vs_tstd_ci95": [
+    4.8661,
+    5.4681
+  ],
+  "closed_loop_M": {
+    "bpb": 1.825968,
+    "eff_flops_ratio_vs_own_fixed2": 0.8556,
+    "flops_unit_note": "0.8556 is measured relative to Exp. 094's own Fixed-2 baseline, NOT Exp. 093's R3 reference unit B. Do not compare directly against Exp. 093 B-normalized ratios.",
+    "loop2_rate": 0.581,
+    "vs_fmix_pct": 0.6356,
+    "vs_tstd_pct": 5.0369
+  },
+  "loop1_row_reduction_pct": 94.55,
+  "comparison_note": "Exploratory single-seed appendix (seed 67, 4,096 updates, 33.55M exposed tokens, step-matched only). Transcribed from screen output (do not claim zero missing artifacts).",
+  "limitations_e6": [
+    "Transcribed from execution screen output as an exploratory appendix; no claim of lossless archival.",
+    "Input-order alignment at the start of the second-half training segment is unverified.",
+    "dev split and BPE vocabulary were constructed separately from Exp. 093.",
+    "Estimated train-FLOPs matching (iso-train-FLOPs T_std_eq) and single-conversation inference speed were not measured.",
+    "Dynamic-halting ratio 0.8556 is relative to Exp. 094's own Fixed-2 baseline, which differs from Exp. 093's R3 reference unit B."
+  ]
+}

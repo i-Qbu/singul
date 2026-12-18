@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
   "release_id": "r8-k2-public",
-  "file_count": 128,
+  "file_count": 130,
   "files": [
     {
       "path": "LIMITATIONS.md",
       "role": "documentation_limitations",
-      "sha256": "28b19c5adbf1aff09e362285aa9926f844e8a4f15e9fe95785f989c62e03702f",
+      "sha256": "9173d60c267ae4f0a055c8233e0969692e6935d00cc69179784681e69abf50a0",
       "source_logical_id": "public-release/LIMITATIONS.md",
-      "source_sha256": "28b19c5adbf1aff09e362285aa9926f844e8a4f15e9fe95785f989c62e03702f"
+      "source_sha256": "9173d60c267ae4f0a055c8233e0969692e6935d00cc69179784681e69abf50a0"
     },
     {
       "path": "README.md",
       "role": "documentation_readme",
-      "sha256": "fefa2cc5898ad63240c87d8a669c9eda5ebf03dce8a92f68f3de71e11d15ee15",
+      "sha256": "8fa5eae497b1447ad8062a747e7f3b408d0b5edf59d1035b9056b0bb37d99231",
       "source_logical_id": "public-release/README.md",
-      "source_sha256": "fefa2cc5898ad63240c87d8a669c9eda5ebf03dce8a92f68f3de71e11d15ee15"
+      "source_sha256": "8fa5eae497b1447ad8062a747e7f3b408d0b5edf59d1035b9056b0bb37d99231"
     },
     {
       "path": "REPRODUCING.md",
@@ -877,6 +877,20 @@
       "sha256": "d6aaef9f9b744de9d8bab50e2fc34c702f1d14c351ef3f87296744110331c8df",
       "source_logical_id": "v6-idea18-1214/v3_p40_py_shuffled_3seed_and_diag_092/summary.json",
       "source_sha256": "d6aaef9f9b744de9d8bab50e2fc34c702f1d14c351ef3f87296744110331c8df"
+    },
+    {
+      "path": "results/summary_093_15m_3seed.json",
+      "role": "experiment_summary",
+      "source_logical_id": "v6-idea18-1214/v3_p40_refractloop_25m_ctx1024_093/summary_3seed.json",
+      "sha256": "01c8e6add6c958c662cd4e253b86d350f33781a550c6a9c8bc03b073596f6317",
+      "source_sha256": "01c8e6add6c958c662cd4e253b86d350f33781a550c6a9c8bc03b073596f6317"
+    },
+    {
+      "path": "results/summary_094_96m_exploratory.json",
+      "role": "experiment_summary",
+      "source_logical_id": "v6-idea18-1214/v3_colab_refractloop_100m_094/summary.json",
+      "sha256": "9098fcb674bc528b99f1f533529d2291ffdfc78926b26e0b5f0e76904423cb0e",
+      "source_sha256": "9098fcb674bc528b99f1f533529d2291ffdfc78926b26e0b5f0e76904423cb0e"
     },
     {
       "path": "tests/test_cuda_compile.sh",
