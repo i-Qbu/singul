@@ -19,3 +19,5 @@
 - [findings-2026-12-14-batch2.md](findings-2026-12-14-batch2.md)
 
 - [findings-2026-12-14.md](findings-2026-12-14.md)
+
+- [findings-2026-12-21.md](findings-2026-12-21.md)
