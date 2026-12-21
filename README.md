@@ -1,6 +1,6 @@
 # Singul
 
-**Status: active independent research in progress (updated 2026-12-18). Nothing here is a finished product.**
+**Status: active independent research in progress (updated 2026-12-21). Nothing here is a finished product.**
 
 Singul hosts **two distinct independent research tracks**, each accompanied by an **unrefereed preprint on Zenodo (not peer-reviewed)**:
 
@@ -13,12 +13,13 @@ Singul hosts **two distinct independent research tracks**, each accompanied by a
 
 Citation metadata for both preprints is in [CITATION.cff](CITATION.cff). Japanese summary: [README.ja.md](README.ja.md)
 
-## Track 1: Frozen 552B MoE Inference — Latest measured milestones (2026-12-08 to 2026-12-14)
+## Track 1: Frozen 552B MoE Inference — Latest measured milestones (2026-12-08 to 2026-12-21)
 
 The table below includes official-weight runs, synthetic-weight tests, and approximation experiments; refer to each row's linked note for exact conditions and parity status. Weights are **not** distributed here. For Track 2 (RefractLoop, formerly R8-K2, `4.51M` / `15.84M` + `96.70M` exploratory appendix) results, see [research/r8-k2/README.md](research/r8-k2/README.md).
 
 | Date | Area | Key measured result | Report |
 |---|---|---|---|
+| **2026-12-21** | **552B exact `W=8` waves 3-6 (isolated prototype, `0 bit-diff`)** | Same-day quiet ABBA (`gen=128`, `K=2`): `ja1` **34.77 tok/s** (`28.77 ms/tok`, B2 **35.24 tok/s**, **+35.49%** vs. 2026-12-19 prod `25.66 tok/s`); `code1` median **282.21 ms/rnd** (`rt=2` sweep **27.83 tok/s**). Byte-identical `66,708,480 B` logits on all 4 conditions (`ja1`/`code1` x `W=1`/`W=8`); negative: `--sh-dyn-offload` `+2.52 ms/rnd`, wave 6 `code1` B2 `rnd=12` spike, not yet deployed | [findings-2026-12-21.md](docs/research/findings-2026-12-21.md) |
 | **2026-12-14** | **P40 `sm_61` 4-layer causal core (dummy weights)** | 90-token prefill p95 **2.401 ms** (37.5k tokens/s); 1,025-token **5.265 ms** (194.7k tokens/s); 4,096-token decode mean **0.959 ms/token** (p95 **0.960 ms/token**); `memcheck`/`synccheck` **0 errors** (external wall clock and trained quality unmeasured) | [findings-2026-12-14.md](docs/research/findings-2026-12-14.md) |
 | **2026-12-14** | **552B one-sided state restore (0 CCU)** | Plan A (`W=body, C=T`): Japanese KL **0.3355** (`99/128`), Code KL **1.0206** (`104/128`). Plan B (`W=T, C=body`): Japanese KL **0.3119** (`108/128`), **Code KL 0.0486 (`p95 0.0587`, `125/128` = 97.7% top-1)** | [findings-2026-12-14.md](docs/research/findings-2026-12-14.md) |
 | **2026-12-14** | **Negative results (closed at 0-0.07 CCU)** | (1) Attention-free 16-tap conv full W+C replacement (C2): 4/4 FAIL. (2) MoE W8 batched verification: node1 IMC **13.275 GB** (`123.37 ms`, ~100% node1 BW) -> **16 tok/s** p05. (3) Single-layer frozen expert interaction `J` (IDEA-16): shifted `< 0.72%` of `|I|` (oracle 6-expert `< 2.8%`, `top1` change `0%`) | [findings-2026-12-14.md](docs/research/findings-2026-12-14.md) |
