@@ -23,3 +23,5 @@
 - [findings-2026-12-21.md](findings-2026-12-21.md)
 
 - [findings-2026-12-21b.md](findings-2026-12-21b.md)
+
+- [findings-2026-12-23.md](findings-2026-12-23.md)
