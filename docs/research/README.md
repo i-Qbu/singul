@@ -37,3 +37,5 @@
 - [findings-2026-12-24.md](findings-2026-12-24.md)
 
 - [findings-2026-12-24b.md](findings-2026-12-24b.md)
+
+- [findings-2026-12-24c.md](findings-2026-12-24c.md)
