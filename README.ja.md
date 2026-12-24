@@ -1,14 +1,14 @@
 # Singul（日本語の概要）
 
-**状態: 開発中の独立研究（2026-12-23 更新）。完成した製品ではありません。**
+**状態: 開発中の独立研究（2026-12-24 更新）。完成した製品ではありません。**
 
-Singul には **2 本の独立した研究トラック** があり、それぞれ **Zenodo 上の未査読プレプリント（not peer-reviewed）** に対応しています。
+Singul には **2 本の独立した研究トラック** があり、それぞれ **arXiv および Zenodo 上の未査読プレプリント（not peer-reviewed）** に対応しています。
 
 - **トラック 1 — 凍結 552B MoE 単一会話推論（論文 1）:** 未改変の 552B パラメータ MoE 重みを、旧世代機材（NVIDIA Tesla P40 ×2、Dual Xeon CPU＋448 GiB DDR4、1 GbE TCP 外部テーブルサーバ）で 1 本の会話（バッチ 1・完全初見）として高速・品質無劣化で動かす研究。  
-  - プレプリント（Zenodo・未査読）: [https://doi.org/10.5281/zenodo.25216582](https://doi.org/10.5281/zenodo.25216582)  
+  - プレプリント（arXiv / Zenodo・未査読）: [arXiv:2612.38926](https://arxiv.org/abs/2612.38926) | [https://doi.org/10.5281/zenodo.25216582](https://doi.org/10.5281/zenodo.25216582)  
   - 研究ノート・パッチ・道具: [docs/research/](docs/research/) / [patches/](patches/) / [tools/](tools/)
 - **トラック 2 — RefractLoop（旧 R8-K2）記憶保存型の階層再帰モデル（論文 2・4.51M / 15.84M）:** 書き込み境界と読み出し深さを分離し、適応深さ再帰モデルにおける KV 履歴汚染（`J - F`）を固定列上の損失整合でゼロ化する研究（`4.51M`・`ctx = 512` および正式 3-seed スケール検証 `15.84M`・`ctx = 1024`、Tesla P40）。v1 公開記録・v2 クリーン 3 領域 3-seed 追試と因果診断（`Exps. 090A/B/C`・`091`・`092`）に加え、正式 3-seed `15.84M`（`Exp. 093`: 順伝播費×3 推計学習費合わせ `+1.5484%`、独立 P40 速度表 Prefill 1,024 語 `4.001x`・自由生成 128 語 `1.291x`［対固定 2 周 `0.993x`］；なお `Full` は `RandEMA` に統合 `-0.4039%` で逆転するため学習境界の一貫優位は主張せず、同更新 8,192 比較は参考欄・点推定のみ）および画面転記の単一シード `96.70M` 探索付録（`Exp. 094`, A100, `seed 67`, 4,096 更新 `+5.1519%`, 学習費合わせ・単一会話速度未測）を反映済み。  
-  - プレプリント（Zenodo・未査読）: [https://doi.org/10.5281/zenodo.25288871](https://doi.org/10.5281/zenodo.25288871) *（出典表記の訂正: 論文 2 本文中の「Japanese News」「JA News」は日本語 Wikipedia `wikimedia/wikipedia` `20231101.ja` shard 0 の誤記であり、実験数値の変更はありません。詳細は [research/r8-k2/LIMITATIONS.md](research/r8-k2/LIMITATIONS.md) を参照。）*  
+  - プレプリント（arXiv / Zenodo・未査読）: [arXiv:2612.38938](https://arxiv.org/abs/2612.38938) | [https://doi.org/10.5281/zenodo.25288871](https://doi.org/10.5281/zenodo.25288871) *（出典表記の訂正: 論文 2 本文中の「Japanese News」「JA News」は日本語 Wikipedia `wikimedia/wikipedia` `20231101.ja` shard 0 の誤記であり、実験数値の変更はありません。詳細は [research/r8-k2/LIMITATIONS.md](research/r8-k2/LIMITATIONS.md) を参照。）*  
   - コード・集計ログ・検証テスト: [research/r8-k2/](research/r8-k2/)（[README](research/r8-k2/README.md) / [REPRODUCING](research/r8-k2/REPRODUCING.md) / [LIMITATIONS](research/r8-k2/LIMITATIONS.md)）
 
 両論文の引用情報は [CITATION.cff](CITATION.cff) に記載しています。英語版の全体サマリ: [README.md](README.md) / トラック 1 研究ノート一覧: [docs/research/README.md](docs/research/README.md)

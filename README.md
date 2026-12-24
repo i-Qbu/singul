@@ -1,14 +1,14 @@
 # Singul
 
-**Status: active independent research in progress (updated 2026-12-23). Nothing here is a finished product.**
+**Status: active independent research in progress (updated 2026-12-24). Nothing here is a finished product.**
 
-Singul hosts **two distinct independent research tracks**, each accompanied by an **unrefereed preprint on Zenodo (not peer-reviewed)**:
+Singul hosts **two distinct independent research tracks**, each accompanied by an **unrefereed preprint on arXiv and Zenodo (not peer-reviewed)**:
 
 - **Track 1 — Frozen 552B Sparse MoE Batch-1 Serving (Paper 1):** Running unmodified 552B-parameter MoE weights for a single conversation on older hardware (two Tesla P40 GPUs, dual-socket Xeon CPUs with 448 GiB DDR4, and 1 GbE TCP external-table serving).  
-  - Preprint (Zenodo, not peer-reviewed): [https://doi.org/10.5281/zenodo.25216582](https://doi.org/10.5281/zenodo.25216582)  
+  - Preprint (arXiv / Zenodo, not peer-reviewed): [arXiv:2612.38926](https://arxiv.org/abs/2612.38926) | [https://doi.org/10.5281/zenodo.25216582](https://doi.org/10.5281/zenodo.25216582)  
   - Research notes, patches & tools: [docs/research/](docs/research/), [patches/](patches/), [tools/](tools/)
 - **Track 2 — RefractLoop (formerly R8-K2) Memory-Preserving Hierarchical Recursion (Paper 2, 4.51M / 15.84M):** Decoupling write boundaries from read depth to eliminate KV-history corruption in adaptive-depth recursive language models (`4.51M` params `ctx = 512`, and formal 3-seed scaling at `15.84M` params `ctx = 1024`, Tesla P40). Clean v2 3-domain 3-seed replications and causal diagnostics (`Exps. 090A/B/C`, `091`, `092`), formal `15.84M` 3-seed evaluation (`Exp. 093`: `+1.5484%` vs. estimated `3x`-forward train-FLOPs-matched `T_std_eq`; independent P40 `p05` speed table: Prefill 1,024 `4.001x`, free-gen 128 `1.291x` / `0.993x` vs. Fixed-2; note `Full` trails `RandEMA` by `-0.4039%` pooled, so consistent learned-boundary superiority is not claimed, and `8,192`-step comparison is a reference-only point estimate), plus a screen-transcribed single-seed `96.70M` exploratory appendix (`Exp. 094`, `seed 67`, 4,096 updates, `+5.1519%`, train-FLOPs match & speed unmeasured) are archived alongside the v1 preprint artifacts.  
-  - Preprint (Zenodo, not peer-reviewed): [https://doi.org/10.5281/zenodo.25288871](https://doi.org/10.5281/zenodo.25288871) *(Dataset-label correction: "Japanese News" / "JA News" in Paper 2 refers to Japanese Wikipedia `wikimedia/wikipedia` `20231101.ja` shard 0; no experimental numbers are altered—see [research/r8-k2/LIMITATIONS.md](research/r8-k2/LIMITATIONS.md).)*  
+  - Preprint (arXiv / Zenodo, not peer-reviewed): [arXiv:2612.38938](https://arxiv.org/abs/2612.38938) | [https://doi.org/10.5281/zenodo.25288871](https://doi.org/10.5281/zenodo.25288871) *(Dataset-label correction: "Japanese News" / "JA News" in Paper 2 refers to Japanese Wikipedia `wikimedia/wikipedia` `20231101.ja` shard 0; no experimental numbers are altered—see [research/r8-k2/LIMITATIONS.md](research/r8-k2/LIMITATIONS.md).)*  
   - Code, aggregated logs & verification tests: [research/r8-k2/](research/r8-k2/) ([README](research/r8-k2/README.md), [REPRODUCING](research/r8-k2/REPRODUCING.md), [LIMITATIONS](research/r8-k2/LIMITATIONS.md))
 
 Citation metadata for both preprints is in [CITATION.cff](CITATION.cff). Japanese summary: [README.ja.md](README.ja.md)
