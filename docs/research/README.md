@@ -40,4 +40,6 @@
 
 - [findings-2026-12-24c.md](findings-2026-12-24c.md)
 
+- [findings-2026-12-26-staton-paper3-v110.md](findings-2026-12-26-staton-paper3-v110.md)
+
 - [findings-2026-12-26-staton-paper3.md](findings-2026-12-26-staton-paper3.md)
